@@ -307,6 +307,9 @@ main{position:relative;z-index:1}
  #list,#plist{grid-auto-rows:172px}
  .card b{font-size:14.5px}
 }
+
+/* ヒーローの光の装飾が見出しに重ならないように */
+.hero h1,.hero>.muted{position:relative;z-index:1}
 </style></head><body><div id="toast" role="alert" aria-live="assertive"></div><nav id="topbar"><b style="color:var(--cyan)">リサセン 総合ビルドラボ</b><span class="muted">ビルド管理</span></nav><nav id="tabbar" aria-label="ページ切り替え"></nav><main>
 <header class="hero"><h1>リサセン <span>総合ビルドラボ</span></h1><div class="muted">ビルド・報酬計算・BP・Prestigeをまとめて管理</div><div class="hero-chips" id="heroCounts"></div></header>
 <div class="left">
