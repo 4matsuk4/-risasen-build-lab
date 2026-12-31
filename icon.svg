@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="g1" cx="15%" cy="0%" r="80%"><stop offset="0%" stop-color="#1d4e6b"/><stop offset="100%" stop-color="#0a0f1e"/></radialGradient>
+<radialGradient id="g2" cx="95%" cy="10%" r="75%"><stop offset="0%" stop-color="#5b234d" stop-opacity=".8"/><stop offset="100%" stop-color="#0a0f1e" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" fill="url(#g1)"/>
+<rect width="512" height="512" fill="url(#g2)"/>
+<g stroke="#7fd8ff" stroke-opacity=".12"><path d="M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512M0 64H512M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512M0 448H512"/></g>
+<polygon points="256,135 410,222 256,309 102,222" fill="#ff71bd" fill-opacity=".35"/>
+<polygon points="102,222 256,309 256,440 102,353" fill="#4ce3ef" fill-opacity=".28"/>
+<polygon points="410,222 256,309 256,440 410,353" fill="#4ce3ef" fill-opacity=".14"/>
+<g fill="none" stroke-width="10" stroke-linejoin="round">
+<path d="M256 135 L410 222 L256 309 L102 222 Z" stroke="#ff9ec4"/>
+<path d="M102 222 L256 309 L256 440 L102 353 Z" stroke="#4ce3ef"/>
+<path d="M410 222 L256 309 L256 440 L410 353 Z" stroke="#4ce3ef"/>
+<path d="M179 178 L333 265" stroke="#ffdc72"/>
+</g>
+</svg>
