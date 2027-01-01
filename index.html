@@ -853,7 +853,7 @@ const pageDefs=[
  ['cards','カード'],['passives','パッシブ'],['charms','チャーム'],['build','装備・ビルド'],['reward','報酬・素材'],['progress','BP・Prestige'],['ocr','画像登録'],['help','ヘルプ・仕様']
 ];
 const pageByHeading=[
- ['カード','cards'],['パッシブ','passives'],['アビリティ選択・条件入力','build'],['報酬・素材取得シミュレーター','reward'],['BP・納品進行','progress'],['Prestige計算','progress'],['装備中・構成','build'],['現在のビルド効果','build'],['行動パラメータ・ビルド結果','build'],['チャーム','charms'],['画像登録','ocr'],['シーズン層・永続層','help'],['ショップ・ビルドのルール','help'],['構成の比較','build'],['データのバックアップ','build'],['ヘルプ・計算仕様','help']
+ ['カード','cards'],['パッシブ','passives'],['アビリティ選択・条件入力','build'],['報酬・素材取得シミュレーター','reward'],['BP・納品進行','progress'],['Prestige計算','progress'],['装備中・構成','build'],['マイページ（みんなのビルド）','build'],['現在のビルド効果','build'],['行動パラメータ・ビルド結果','build'],['チャーム','charms'],['画像登録','ocr'],['シーズン層・永続層','help'],['ショップ・ビルドのルール','help'],['構成の比較','build'],['データのバックアップ','build'],['ヘルプ・計算仕様','help']
 ];
 const sections=[...document.querySelectorAll('main section')];
 sections.forEach(sec=>{const h=sec.querySelector('h2')?.textContent.trim();const found=pageByHeading.find(([name])=>name===h);sec.dataset.page=found?found[1]:'cards'});
