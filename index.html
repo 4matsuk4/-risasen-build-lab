@@ -322,6 +322,35 @@ main{position:relative;z-index:1}
 #mypageClose{float:right;border-radius:99px;padding:6px 14px}
 
 #mypageEdgeBtn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:390;writing-mode:vertical-rl;letter-spacing:.2em;padding:16px 8px;border-radius:14px 0 0 14px;background:linear-gradient(180deg,#4ce3ef,#7ee8c7);color:#052630;font-weight:800;border:none;box-shadow:-4px 4px 18px rgba(76,227,239,.35);cursor:pointer}
+
+/* ビルド比較ウィンドウ: PCは右下、スマホは下シート */
+#comparePanel{position:fixed;z-index:402;background:#0d1526;border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.5);padding:14px;display:none;overflow-y:auto}
+#comparePanel.open{display:block}
+@media(min-width:721px){#comparePanel{right:16px;top:118px;bottom:16px;width:min(400px,92vw);max-height:none;border-radius:16px}}
+@media(max-width:720px){#comparePanel{left:0;right:0;bottom:0;max-height:82dvh;border-radius:20px 20px 0 0}}
+#comparePanel table{width:100%;border-collapse:collapse;font-size:13px}
+#comparePanel th,#comparePanel td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+#comparePanel th:first-child,#comparePanel td:first-child{text-align:left}
+#compareClose{float:right;border-radius:99px;padding:5px 12px}
+
+@media(min-width:721px){body.compare-open main{padding-right:432px}}
+@media(max-width:720px){body.compare-open main{padding-bottom:84dvh}}
+
+#tabbar{display:flex!important;visibility:visible!important;opacity:1!important}
+
+.charm-item{position:relative;padding-bottom:44px}
+.charm-item button[data-delcharm]{position:absolute;right:10px;bottom:10px;padding:4px 12px;font-size:12px;border-radius:8px}
+
+/* タブバー常時固定（スクロールしても消えない） */
+#topbar{position:fixed!important;top:0;left:0;right:0;z-index:300}
+#tabbar{position:fixed!important;top:54px;left:0;right:0;z-index:290;display:flex!important;visibility:visible!important;opacity:1!important}
+body{padding-top:106px}
+
+/* 狭い画面ではタブ・絞り込みを画面端で折り返す */
+#tabbar{flex-wrap:wrap;height:auto;min-height:52px;padding-top:8px;padding-bottom:8px;overflow-x:visible}
+.tagrow{flex-wrap:wrap;overflow-x:visible}
+.toolbar{top:var(--bars-h,106px)}
+body{padding-top:var(--bars-h,106px)}
 </style></head><body><div id="toast" role="alert" aria-live="assertive"></div><nav id="topbar"><b style="color:var(--cyan)">リサセン 総合ビルドラボ α版</b><span class="muted">調整中・ビルド管理</span><button id="installBtn" type="button" hidden style="margin-left:auto;border-radius:99px;padding:5px 14px;font-size:12.5px;font-weight:700">アプリを入れる</button></nav><nav id="tabbar" aria-label="ページ切り替え"></nav><main>
 <header class="hero"><h1>リサセン <span>総合ビルドラボ</span> α版</h1><div class="muted">調整中｜ビルド・報酬計算・BP・Prestigeをまとめて管理</div><div class="hero-chips" id="heroCounts"></div></header>
 <div class="left">
@@ -832,7 +861,7 @@ function abilitySummary(a,forced){
 }
 function renderCharm(){ $('charmList').innerHTML=(S.charms||[]).map((c,i)=>'<div class="notice charm-item"><input type="checkbox" data-equipcharm="'+esc(c.n)+'" '+((S.equippedCharmsList||[]).includes(c.n)?'checked':'')+' aria-label="'+esc(c.n)+'を装備"><div><b>'+nameHtml(c.n)+'</b><div class="muted">'+esc(c.d||'説明なし')+'</div><button type="button" data-delcharm="'+i+'">削除</button></div></div>').join('')||'<span class="muted">登録済みチャームはありません</span>';const eqc=$('equippedCharms');if(eqc)eqc.value=(S.equippedCharmsList||[]).length;const dur=Math.max(0,+$('charmDur').value||0),wear=Math.max(0,+$('charmWear').value||0),cost=Math.min(5,Math.max(1,+$('charmCost').value||1));$('charmLeft').textContent=wear?Math.ceil(dur/wear)+'回':'消費なし';$('charmBP').textContent=cost+' BP';$('abilityView').textContent=($('abilitySelect').value||'未設定')+' ／ チャーム '+Math.min($('abilitySelect').value==='チャームコレクター'?3:1,Math.max(0,+$('equippedCharms').value||0))+'個装備'}
 function renderPrestige(){const p=Math.max(0,+$('pcount').value||0),bp=Math.max(0,+$('bptotal').value||0),btc=Math.max(0,+$('bitcoin').value||0),need=20+2*p,cost=450*Math.pow(1.35,p);$('needBP').textContent=need;$('needBTC').textContent=Math.ceil(cost).toLocaleString();const ok=bp>=need&&btc>=cost;$('prestigeStatus').textContent=ok?'条件達成':'未達成';$('prestigeStatus').className=ok?'ok':'danger';}
-function renderSaved(){ $('saved').innerHTML=(S.builds||[]).map((b,i)=>`<div class="row"><button data-load="${i}">${esc(b.n)} を呼び出す</button><button data-del="${i}">削除</button></div>`).join('')||'<p class="muted">保存した構成はありません</p>';const cols=[{n:'装備中',c:S.cur},...(S.builds||[])];$('cmp').innerHTML=`<table><tr><th>構成</th><th>装備</th><th>主な効果合計</th></tr>${cols.map(b=>{const t=sumStats(b.c);const keys=['pct','flat','spd','res','trip','dt','bt','range','types','cap'];return `<tr><td>${esc(b.n||'装備中')}</td><td style="text-align:left">${get(b.c).map(c=>esc(c.n)).join('、')||'なし'}</td><td style="text-align:left">${keys.filter(k=>t[k]).map(k=>esc(FIELDS[k])+': '+(t[k]>0?'+':'')+t[k]).join(' / ')||'なし'}</td></tr>`}).join('')}</table>`}
+function renderSaved(){ $('saved').innerHTML=(S.builds||[]).map((b,i)=>`<div class="row"><button data-load="${i}">${esc(b.n)} を呼び出す</button><button data-compare="${i}">比較</button><button data-del="${i}">削除</button></div>`).join('')||'<p class="muted">保存した構成はありません</p>';const cols=[{n:'装備中',c:S.cur},...(S.builds||[])];$('cmp').innerHTML=`<table><tr><th>構成</th><th>装備</th><th>主な効果合計</th></tr>${cols.map(b=>{const t=sumStats(b.c);const keys=['pct','flat','spd','res','trip','dt','bt','range','types','cap'];return `<tr><td>${esc(b.n||'装備中')}</td><td style="text-align:left">${get(b.c).map(c=>esc(c.n)).join('、')||'なし'}</td><td style="text-align:left">${keys.filter(k=>t[k]).map(k=>esc(FIELDS[k])+': '+(t[k]>0?'+':'')+t[k]).join(' / ')||'なし'}</td></tr>`}).join('')}</table>`}
 function draw(){list();renderBuild();renderReward();renderBP();renderPrestige();renderCharm();renderAction();renderSaved();$('foodWeights').style.display=$('foodMode').value==='1'&&$('abilitySelect').value==='ゼネラリスト配達員'?'grid':'none'}
 $('ocrFields').innerHTML=Object.entries(FIELDS).map(([k,n])=>'<label>'+esc(n)+'<input type="number" step="any" data-ocr-field="'+k+'"></label>').join('');
 function buildWeightTable(){ $('weightTable').innerHTML='<tr><th>素材</th><th>基礎重み</th><th>BP振り分け</th><th>削除</th></tr>'+Object.entries(MATS).map(([k,n])=>'<tr><td>'+esc(n)+'</td><td><input id="w_'+k+'" type="number" min="0" step=".1" value="'+Number(S.materials[k]??0)+'"></td><td><input id="bp_'+k+'" type="number" min="-9" step="1" value="'+Number(S.base['bp_'+k]||0)+'"></td><td>'+(['sc','pl','cu','fe','rb','st','al','gl','bd'].includes(k)?'固定':'<button type="button" data-remmat="'+esc(k)+'">削除</button>')+'</td></tr>').join(''); }
@@ -846,8 +875,8 @@ $('abilitySelect').addEventListener('change',()=>{S.ability=$('abilitySelect').v
 ['nf','pf'].forEach(id=>$(id).innerHTML=Object.entries(FIELDS).map(([k,n])=>`<label>${n}<input type="number" step="any" data-f="${k}"></label>`).join(''));
 $('add').onclick=()=>addCustom('nn','nd','nf',$('nr').value);$('padd').onclick=()=>addCustom('pn','pd','pf','passive');
 function addCustom(ni,di,fi,r){const n=$(ni).value.trim();if(!n)return notify('名前を入力してください');if(all().some(c=>c.id.trim().toLocaleLowerCase()===n.toLocaleLowerCase()))return notify('同じ名前のカード／パッシブが既に登録されています');if(![...$(fi).querySelectorAll('input[type=number]')].every(x=>x.checkValidity()))return notify('効果数値に無効な入力があります。範囲を確認してください。');const e={};$(fi).querySelectorAll('[data-f]').forEach(x=>{if(+x.value)e[x.dataset.f]=+x.value;x.value=''});const rarity=r==='passive'?$('pr').value:r;const ppCost=r==='passive'?({common:1,rare:2,epic:2,legendary:3})[rarity]:undefined;S.custom.push({id:n,n,r,rarity,ppCost,d:$(di).value,s:1,e});$(ni).value=$(di).value='';save();draw();notify(n+' を登録しました','success')}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.classList.contains('card-edit')||d.editCard!==undefined){e.preventDefault();e.stopImmediatePropagation();openCardEditor(d.editCard);return}if(d.t)toggle(d.t);if(d.load!==undefined){S.cur=[...S.builds[+d.load].c];save();draw()}if(d.del!==undefined){if(!b.dataset.confirm){b.dataset.confirm='1';b.textContent='もう一度押して削除';return}S.builds.splice(+d.del,1);save();draw()}});
-$('save').onclick=()=>{const n=$('bn').value.trim()||'構成'+(S.builds.length+1),i=S.builds.findIndex(b=>b.n===n),b={n,c:[...S.cur]};i<0?S.builds.push(b):S.builds[i]=b;save();draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.classList.contains('card-edit')||d.editCard!==undefined){e.preventDefault();e.stopImmediatePropagation();openCardEditor(d.editCard);return}if(d.t)toggle(d.t);if(d.load!==undefined){const bb=S.builds[+d.load];if(bb.settings&&typeof applySettings==='function')applySettings(bb.settings);else S.cur=[...bb.c];save();draw()}if(d.compare!==undefined&&typeof showCompare==='function'){const bb=S.builds[+d.compare];showCompare(bb.n,bb.settings,{cards:bb.c})}if(d.del!==undefined){if(!b.dataset.confirm){b.dataset.confirm='1';b.textContent='もう一度押して削除';return}S.builds.splice(+d.del,1);save();draw()}});
+$('save').onclick=()=>{const n=$('bn').value.trim()||'構成'+(S.builds.length+1),i=S.builds.findIndex(b=>b.n===n),b={n,c:[...S.cur],settings:(typeof snapshotSettings==='function'?snapshotSettings():undefined)};i<0?S.builds.push(b):S.builds[i]=b;save();draw()};
 $('exp').onclick=()=>{S.materialNames={...(S.materialNames||{})};Object.entries(MATS).forEach(([k,n])=>{if(!['sc','pl','cu','fe','rb','st','al','gl','bd'].includes(k))S.materialNames[k]=n});$('code').value=JSON.stringify(S);$('code').select();notify('バックアップを書き出しました','success')};$('imp').onclick=()=>{try{const x=JSON.parse($('code').value);if(!Array.isArray(x.custom)||!Array.isArray(x.builds)||!Array.isArray(x.cur))throw 0;S={custom:[],builds:[],cur:[],base:{},materials:{},charms:[],meta:{},overrides:{},equippedCharmsList:[],materialNames:{},...x};Object.entries(S.materialNames||{}).forEach(([k,n])=>MATS[k]=n);Object.keys(S.materials||{}).forEach(k=>{if(!MATS[k])MATS[k]=k});buildWeightTable();$('abilitySelect').value=S.ability||'';restoreInputs();save();draw();notify('バックアップを読み込みました','success')}catch(e){notify('バックアップコードを確認してください')}};
 ['q','fr','pq','pfr','sortCards','sortPassives','onlyEquipped'].forEach(id=>$(id)?.addEventListener('input',list));
 document.addEventListener('click',e=>{const ct=e.target.closest('[data-cardtag]'),pt=e.target.closest('[data-passivetag]');if(ct){cardTag=cardTag===ct.dataset.cardtag?'':ct.dataset.cardtag;list()}if(pt){passiveTag=passiveTag===pt.dataset.passivetag?'':pt.dataset.passivetag;list()}});
@@ -908,6 +937,83 @@ $('copyBuild').addEventListener('click',async()=>{const eq=equipped(),t=sumStats
  document.addEventListener('keydown',e=>{if(e.key==='Escape')window.closeMypage()});
 })();
 
+
+// ===== ビルドの全数値スナップショットと比較 =====
+function snapshotSettings(){
+ const inputs={};
+ document.querySelectorAll('main input[id],main select[id],main textarea[id]').forEach(el=>{
+  if(['shareName','shareTitle','shareMemo','shareSearch','shareCode','loginId','loginPass','newPass','newPass2','bn','code','q','pq'].includes(el.id))return;
+  if(el.type==='file'||el.type==='checkbox')return;
+  inputs[el.id]=el.value;
+ });
+ const food=[...document.querySelectorAll('[data-foodbp]')].map(x=>x.value);
+ return {inputs,food,materials:{...(S.materials||{})},base:{...(S.base||{})},
+  ability:$('abilitySelect').value||'',cur:[...S.cur],charms:[...(S.equippedCharmsList||[])]};
+}
+function applySettings(snap,fallback){
+ if(!snap){ // 旧形式（装備のみ）
+  if(fallback){S.cur=(fallback.cards||[]).filter(id=>all().some(c=>c.id===id));
+   if(fallback.ability!==undefined){$('abilitySelect').value=fallback.ability;S.ability=fallback.ability}
+   S.equippedCharmsList=[...(fallback.charms||[])]}
+  return;
+ }
+ S.cur=(snap.cur||[]).filter(id=>all().some(c=>c.id===id));
+ S.equippedCharmsList=[...(snap.charms||[])];
+ S.ability=snap.ability||'';$('abilitySelect').value=S.ability;
+ if(snap.materials)S.materials={...snap.materials};
+ if(snap.base)S.base={...snap.base};
+ buildWeightTable();
+ Object.entries(snap.inputs||{}).forEach(([id,v])=>{const el=$(id);if(el)el.value=v});
+ [...document.querySelectorAll('[data-foodbp]')].forEach((x,i)=>{if(snap.food&&snap.food[i]!==undefined)x.value=snap.food[i]});
+ S.meta=S.meta||{};Object.entries(snap.inputs||{}).forEach(([id,v])=>S.meta[id]=v);
+}
+function buildMetrics(){
+ draw();
+ const R=getReward();
+ return {
+  '1箱あたり期待個数':R.total,
+  '素材種類数/抽選':R.rolls,
+  '基礎個数':R.baseQty,
+  '全素材倍率':R.globalMult,
+  'Prestige倍率':R.prestigeMult,
+  '移動速度':parseFloat($('actSpeedOut').textContent.replace('×',''))||0,
+  'ピックアップ範囲(m)':parseFloat($('actRangeOut').textContent)||0,
+  '転倒率(%)':parseFloat($('actFallOut').textContent)||0,
+  '納品時間(秒)':parseFloat($('actDtOut').textContent)||0,
+  '取り出し時間(秒)':parseFloat($('actBtOut').textContent)||0,
+  _mats:Object.fromEntries(Object.entries(R.results).map(([k,x])=>[k,x.exp])),
+ };
+}
+function showCompare(title,targetSnap,fallback){
+ const curSnap=snapshotSettings();
+ const cur=buildMetrics();
+ applySettings(targetSnap,fallback);
+ const tgt=buildMetrics();
+ applySettings(curSnap);save();draw();
+ let panel=$('comparePanel');
+ if(!panel){panel=document.createElement('div');panel.id='comparePanel';document.body.appendChild(panel)}
+ const fmt=v=>Math.abs(v)>=100?v.toFixed(1):v.toFixed(2);
+ const rows=Object.keys(cur).filter(k=>k!=='_mats').map(k=>{
+  const d=tgt[k]-cur[k];
+  const sign=d>0.0005?'+':(d<-0.0005?'':'±');
+  const color=d>0.0005?'#7ee8c7':(d<-0.0005?'#ff9ec4':'var(--muted)');
+  return `<tr><td>${esc(k)}</td><td>${fmt(cur[k])}</td><td>${fmt(tgt[k])}</td><td style="color:${color}">${sign}${fmt(d)}</td></tr>`;
+ }).join('');
+ const matRows=Object.keys(MATS).map(k=>{
+  const c=cur._mats[k]||0,t=tgt._mats[k]||0,d=t-c;
+  const sign=d>0.0005?'+':(d<-0.0005?'':'±');
+  const color=d>0.0005?'#7ee8c7':(d<-0.0005?'#ff9ec4':'var(--muted)');
+  return `<tr><td>${esc(MATS[k])}</td><td>${fmt(c)}</td><td>${fmt(t)}</td><td style="color:${color}">${sign}${fmt(d)}</td></tr>`;
+ }).join('');
+ panel.innerHTML=`<button id="compareClose" type="button">閉じる</button><b>ビルド比較</b><div class="muted">現在 vs ${esc(title)}</div>
+ <table><tr><th>項目</th><th>現在</th><th>相手</th><th>差</th></tr>${rows}</table>
+ <b style="display:block;margin-top:12px">素材別期待値（1箱あたり）</b>
+ <table><tr><th>素材</th><th>現在</th><th>相手</th><th>差</th></tr>${matRows}</table>
+ <p class="muted">差は「相手 − 現在」。期待値は現在の計算モデル（α版）によります。</p>`;
+ panel.classList.add('open');document.body.classList.add('compare-open');
+ $('compareClose').addEventListener('click',()=>{panel.classList.remove('open');document.body.classList.remove('compare-open')});
+}
+
 // ===== ログイン＋みんなのビルド（Supabase） =====
 const SUPABASE_URL='https://zqtjyvezwxethysldhtv.supabase.co';
 const SUPABASE_KEY='sb_publishable_gDwVurBcUsuPCBz2VLOjtw_3NEmsAzS';
@@ -925,7 +1031,7 @@ function renderShared(){
  const q=($('shareSearch').value||'').trim();
  const rows=sharedBuilds.filter(b=>!q||[b.author,b.title,b.memo,b.ability,...get(b.cards||[]).map(c=>c.n)].join(' ').includes(q));
  $('shareList').innerHTML=rows.map(b=>{const items=get(b.cards||[]);const cards=items.filter(c=>c.r!=='passive').map(c=>c.n).join('、')||'なし';const passives=items.filter(c=>c.r==='passive').map(c=>c.n).join('、')||'なし';const mine=session&&b.owner===session.user?.id;
-  return `<div class="notice"><b>${esc(b.author||'名前なし')}</b>｜${esc(b.title||'無題')} <span class="muted">${esc((b.created_at||'').slice(0,10))}</span><br>アビリティ: ${esc(b.ability||'なし')}<br>カード: ${esc(cards)}<br>パッシブ: ${esc(passives)}<br>チャーム: ${esc((b.charms||[]).join('、')||'なし')}${b.memo?`<br>メモ: ${esc(b.memo)}`:''}<div class="row"><button type="button" data-shareload="${esc(b.id)}">このビルドを呼び出す</button>${mine?`<button type="button" data-sharedel="${esc(b.id)}">削除</button>`:''}</div></div>`}).join('')
+  return `<div class="notice"><b>${esc(b.author||'名前なし')}</b>｜${esc(b.title||'無題')} <span class="muted">${esc((b.created_at||'').slice(0,10))}</span><br>アビリティ: ${esc(b.ability||'なし')}<br>カード: ${esc(cards)}<br>パッシブ: ${esc(passives)}<br>チャーム: ${esc((b.charms||[]).join('、')||'なし')}${b.memo?`<br>メモ: ${esc(b.memo)}`:''}<div class="row"><button type="button" data-shareload="${esc(b.id)}">このビルドを呼び出す</button><button type="button" data-sharecompare="${esc(b.id)}">比較</button>${mine?`<button type="button" data-sharedel="${esc(b.id)}">削除</button>`:''}</div></div>`}).join('')
   ||'<p class="muted">共有ビルドはまだありません。現在のビルドを追加してみてください。</p>';
 }
 async function loadShared(){
@@ -971,7 +1077,9 @@ $('shareAdd').addEventListener('click',async()=>{
  const author=$('shareName').value.trim();if(!author)return notify('社員の名前を入れてください');
  if(!S.cur.length)return notify('装備中のカード・パッシブがありません','info');
  try{
-  await supaFetch('/rest/v1/shared_builds',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({owner:session.user.id,author,title:$('shareTitle').value.trim()||$('bn').value.trim()||'無題',memo:$('shareMemo').value.trim(),ability:$('abilitySelect').value||'',cards:[...S.cur],charms:[...(S.equippedCharmsList||[])]})});
+  const payload={owner:session.user.id,author,title:$('shareTitle').value.trim()||$('bn').value.trim()||'無題',memo:$('shareMemo').value.trim(),ability:$('abilitySelect').value||'',cards:[...S.cur],charms:[...(S.equippedCharmsList||[])],settings:snapshotSettings()};
+  try{await supaFetch('/rest/v1/shared_builds',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)})}
+  catch(e){if(/settings|column/i.test(e.message)){delete payload.settings;await supaFetch('/rest/v1/shared_builds',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(payload)});notify('数値の保存先が未設定のため装備のみ保存しました','info')}else throw e}
   await loadShared();notify('共有リストに追加しました','success');
  }catch(e){notify('追加に失敗しました: '+e.message)}
 });
@@ -983,15 +1091,16 @@ $('shareImport').addEventListener('click',async()=>{
   for(const b of incoming){
    const key=JSON.stringify([b.author,b.title,b.cards,b.ability]);
    if(sharedBuilds.some(x=>JSON.stringify([x.author,x.title,x.cards,x.ability])===key))continue;
-   await supaFetch('/rest/v1/shared_builds',{method:'POST',body:JSON.stringify({owner:session.user.id,author:b.author||'名前なし',title:b.title||'無題',memo:b.memo||'',ability:b.ability||'',cards:b.cards,charms:b.charms||[]})});added++;
+   await supaFetch('/rest/v1/shared_builds',{method:'POST',body:JSON.stringify({owner:session.user.id,author:b.author||'名前なし',title:b.title||'無題',memo:b.memo||'',ability:b.ability||'',cards:b.cards,charms:b.charms||[],...(b.settings?{settings:b.settings}:{})})});added++;
   }
   await loadShared();notify(added+'件を取り込みました','success');
  }catch(e){notify('取り込みに失敗しました: '+e.message)}
 });
 document.addEventListener('click',async e=>{
- const load=e.target.closest('[data-shareload]'),del=e.target.closest('[data-sharedel]');
- if(load){const b=sharedBuilds.find(x=>x.id===load.dataset.shareload);if(!b)return;S.cur=(b.cards||[]).filter(id=>all().some(c=>c.id===id));if(b.ability!==undefined){$('abilitySelect').value=b.ability;S.ability=b.ability}S.equippedCharmsList=[...(b.charms||[])];save();draw();notify(b.author+'さんのビルドを呼び出しました','success')}
- if(del){if(!del.dataset.confirm){del.dataset.confirm='1';del.textContent='もう一度押して削除';return}
+ const load=e.target.closest('[data-shareload]'),del=e.target.closest('[data-sharedel]'),cmp=e.target.closest('[data-sharecompare]');
+ if(load){const b=sharedBuilds.find(x=>x.id===load.dataset.shareload);if(!b)return;applySettings(b.settings,b);save();draw();notify(b.author+'さんのビルドを呼び出しました','success')}
+ if(cmp){const b=sharedBuilds.find(x=>x.id===cmp.dataset.sharecompare);if(b)showCompare((b.author||'')+'｜'+(b.title||'無題'),b.settings,b)}
+  if(del){if(!del.dataset.confirm){del.dataset.confirm='1';del.textContent='もう一度押して削除';return}
   try{await supaFetch('/rest/v1/shared_builds?id=eq.'+encodeURIComponent(del.dataset.sharedel),{method:'DELETE'});await loadShared();notify('削除しました','success')}
   catch(err){notify('削除に失敗しました: '+err.message)}}
 });
@@ -1013,7 +1122,11 @@ restoreInputs();
 
 draw();
 
-</script><script>
+</script>
+<script>
+(function(){function fit(){var t=document.getElementById('topbar'),b=document.getElementById('tabbar');if(!t||!b)return;document.documentElement.style.setProperty('--bars-h',(t.offsetHeight+b.offsetHeight)+'px')}window.addEventListener('resize',fit);fit();setTimeout(fit,300)})();
+</script>
+<script>
 // PWA: Service Worker登録とインストール導線
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
