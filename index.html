@@ -401,6 +401,8 @@ main{position:relative;z-index:1}
 <div id="shareMain" style="display:none">
 <div class="row"><input id="shareName" placeholder="社員の名前"><input id="shareTitle" placeholder="ビルド名"><input id="shareMemo" placeholder="メモ（任意）"></div>
 <div class="row"><button id="shareAdd" type="button">現在のビルドを共有リストに追加</button><button id="shareReload" type="button">一覧を更新</button><button id="logoutBtn" type="button">ログアウト</button></div>
+<div class="row"><input id="newPass" type="password" autocomplete="new-password" placeholder="新しいパスワード（6文字以上）"><input id="newPass2" type="password" autocomplete="new-password" placeholder="もう一度入力"><button id="changePassBtn" type="button">パスワードを変更</button></div>
+<p id="passMsg" class="muted" style="min-height:1.4em"></p>
 <div class="row"><input id="shareSearch" placeholder="名前・ビルド名・カード名で検索"></div>
 <div id="shareList"></div>
 <textarea id="shareCode" rows="3" placeholder="共有コード（貼り付けて取り込む／書き出し先）"></textarea>
@@ -749,13 +751,17 @@ function renderBuild(){const eq=equipped(),cards=eq.filter(c=>c.r!=='passive'),p
 const t=sumStats();$('buildStats').innerHTML=Object.entries(FIELDS).filter(([k])=>t[k]).map(([k,n])=>`<span class="pill">${n}: ${t[k]>0?'+':''}${t[k]}</span>`).join('')||'<span class="muted">装備中の数値効果なし</span>'}
 function getReward(){
  const ability=$('abilitySelect').value||'',t=sumStats(),boxes=Math.max(1,+$('boxes').value||1),
- rolls=Math.max(0,1.5+(t.types||0)),baseQty=2+Math.max(0,+$('reincarnations').value||0),
+ reinc=Math.max(0,+$('reincarnations').value||0),
+ abilityTypes=(ability==='輪廻転生'?Math.floor(reinc/3):0)
+  +(ability==='基本の「キ」'&&Math.max(0,+$('prestige').value||0)<5?2:0)
+  +(ability==='デバフこそ正義'?Math.min(8,Math.max(0,+$('debuffCount')?.value||0)):0),
+ rolls=Math.max(0,1.5+(t.types||0)+abilityTypes),baseQty=2+reinc,
  P=Math.max(0,+$('prestige').value||0),prestigeMult=1+Math.min(200,P*5)/100,
  fall=Math.max(0,+$('fallmult').value||1),ind=Math.max(0,+$('indmult').value||1)*(Math.max(0,+$('special').value||1));
  let globalPct=+$('pct').value+(t.pct||0),fixed=+$('flat').value+(t.flat||0);const capTotal=(t.cap||0)+(+($('capadd')?.value)||0);
  const positiveWeightBP=Object.keys(MATS).reduce((a,k)=>a+Math.max(0,+($(`bp_${k}`)?.value)||0),0);
  if(ability==='重み魂')globalPct+=Math.min(30,positiveWeightBP*3.33);
- if(ability==='輪廻転生')globalPct+=Math.max(0,+$('reincarnations').value||0)*10;
+ if(ability==='輪廻転生')globalPct+=reinc*10;
  if(ability==='基本の「キ」'&&P<5)fixed+=4;
  if(ability==='フードファイター')fixed*=.7;
  const heroOdd=ability==='絶対的ヒーロー'&&Math.max(0,+$('bptotal').value||0)%2===1;
@@ -947,6 +953,17 @@ $('logoutBtn').addEventListener('click',async()=>{
  try{await supaFetch('/auth/v1/logout',{method:'POST'})}catch(e){}
  session=null;localStorage.removeItem(SESSION_KEY);sharedBuilds=[];renderShared();
  $('shareAuth').style.display='';$('shareMain').style.display='none';notify('ログアウトしました','info');
+});
+$('changePassBtn').addEventListener('click',async()=>{
+ const p1=$('newPass').value,p2=$('newPass2').value;
+ if(p1.length<6){$('passMsg').textContent='パスワードは6文字以上にしてください';return}
+ if(p1!==p2){$('passMsg').textContent='2つのパスワードが一致しません';return}
+ $('passMsg').textContent='変更中…';
+ try{await supaFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:p1})});
+  $('newPass').value='';$('newPass2').value='';
+  $('passMsg').textContent='パスワードを変更しました。次回ログインから新しいパスワードを使ってください';
+  notify('パスワードを変更しました','success');
+ }catch(e){$('passMsg').textContent='変更に失敗しました: '+e.message}
 });
 $('shareReload').addEventListener('click',loadShared);
 $('shareSearch').addEventListener('input',renderShared);
