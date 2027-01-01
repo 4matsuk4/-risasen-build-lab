@@ -344,15 +344,17 @@ main{position:relative;z-index:1}
 <div id="foodWeights" class="grid2" style="display:none"></div>
 </section>
 <section><h2>報酬・素材取得シミュレーター</h2>
-<div class="notice warn">目安計算です。1箱からは1〜2種類の素材が出る仕様として、半々の想定（平均1.5種類）で自動計算しています。素材の基礎重みなど未確認の値は入力欄で調整してください。</div>
+<div class="notice warn">目安計算です。素材種類数/抽選は、1箱から1〜2種類（半々想定で平均1.5種類）に装備の種類数追加を加えて自動計算します。1種類あたりの基礎個数は転生回数nとして 2＋n 個です。</div>
 <div class="row">
 <label>開ける箱の数<input id="boxes" type="number" min="1" value="1"></label>
-<label>1種類あたりの基本個数<input id="baseqty" type="number" min="1" max="3" step=".1" value="2"></label>
+<label>素材種類数/抽選（自動）<input id="typesPerRoll" type="number" step=".1" value="1.5" readonly></label>
+<label>転生回数<input id="reincarnationsReward" type="number" min="0" value="0"></label>
+<label>1種類あたりの基礎個数（自動）<input id="baseqty" type="number" step=".1" value="2" readonly></label>
 <label>Prestige回数<input id="prestige" type="number" min="0" value="0"></label>
 <label>転倒後倍率<input id="fallmult" type="number" min="0" step=".01" value="1"></label>
 <label>その他独立倍率<input id="indmult" type="number" min="0" step=".01" value="1"></label>
 </div>
-<div class="muted">1種類あたりの基本個数は1〜3個の範囲で、初期値2は平均の仮置きです。転倒後倍率・独立倍率は該当効果がない場合1。</div>
+<div class="muted">基礎個数は転生回数nで 2＋n 個（転生0回で2個）。転倒後倍率・独立倍率は該当効果がない場合1。</div>
 <h3>素材ごとの重み・BP振り分け</h3><div class="scroll"><table id="weightTable"></table></div><div class="row"><label>追加する素材名<input id="newMatName" placeholder="新素材名"></label><label>基礎重み<input id="newMatWeight" type="number" min="0" step=".1" value="1"></label><button id="addMat">素材を追加</button></div><div class="muted">素材は追加式です。基板の基礎重みは未確認のため初期値0にしています。実際の重みが分かったら入力してください。既存素材や保存済み構成は維持します。</div>
 <div class="row"><label>全素材固定加算<input id="flat" type="number" step=".1" value="0"></label><label>全素材倍率加算（%）<input id="pct" type="number" step=".1" value="0"></label><label>コンボ/フード等 独立倍率<input id="special" type="number" min="0" step=".01" value="1"></label></div>
 <div class="kpis"><div class="kpi">1箱あたり期待個数<b id="perbox">-</b></div><div class="kpi">開ける箱数分の期待個数<b id="allbox">-</b></div><div class="kpi">bitfrag期待当選数<b id="bitfrag">-</b></div></div>
@@ -647,7 +649,7 @@ function tagsOf(c){
  const e=c.e||{},d=c.d||'',t=new Set();
  const has=(re)=>re.test(d);
  if(Object.keys(e).some(k=>k.startsWith('w_'))||has(/抽選重み|重みが/))t.add('重み');
- if((e.pct||0)>0||(e.flat||0)>0||Object.entries(e).some(([k,v])=>/^(f|m)_/.test(k)&&v>0)||has(/素材[0-9０-９]倍|報酬 \+|全素材 \+|カテゴリ \+|獲得数量|入手時 \+|素材 \+/))t.add('素材アップ');
+ if((e.pct||0)>0||(e.flat||0)>0||(e.types||0)>0||(e.cap||0)>0||Object.entries(e).some(([k,v])=>/^(f|m)_/.test(k)&&v>0)||has(/素材[0-9０-９]倍|報酬 \+|全素材 \+|カテゴリ \+|獲得数量|入手時 \+|素材 \+/))t.add('素材アップ');
  if((e.spd||0)>0)t.add('移動');
  if((e.res||0)>0||(e.trip||0)<0||has(/転倒.*(防ぐ|落とさない)|デバフを.*防ぐ/))t.add('転倒対策');
  if((e.dt||0)<0||(e.bt||0)<0||has(/納品時間 -|短縮量/))t.add('時間短縮');
@@ -719,7 +721,7 @@ function renderBuild(){const eq=equipped(),cards=eq.filter(c=>c.r!=='passive'),p
 const t=sumStats();$('buildStats').innerHTML=Object.entries(FIELDS).filter(([k])=>t[k]).map(([k,n])=>`<span class="pill">${n}: ${t[k]>0?'+':''}${t[k]}</span>`).join('')||'<span class="muted">装備中の数値効果なし</span>'}
 function getReward(){
  const ability=$('abilitySelect').value||'',t=sumStats(),boxes=Math.max(1,+$('boxes').value||1),
- rolls=1.5,baseQty=Math.min(3,Math.max(1,+$('baseqty').value||1)),
+ rolls=Math.max(0,1.5+(t.types||0)),baseQty=2+Math.max(0,+$('reincarnations').value||0),
  P=Math.max(0,+$('prestige').value||0),prestigeMult=1+Math.min(200,P*5)/100,
  fall=Math.max(0,+$('fallmult').value||1),ind=Math.max(0,+$('indmult').value||1)*(Math.max(0,+$('special').value||1));
  let globalPct=+$('pct').value+(t.pct||0),fixed=+$('flat').value+(t.flat||0);
@@ -749,11 +751,12 @@ function getReward(){
   const prob=baseWeights[k]/totalW,matPct=(t['m_'+k]||0)*(heroOdd?1.5:1),
   flat=fixed+(t['f_'+k]||0),mult=globalMult*Math.max(0,1+matPct/100)*prestigeMult*fall*ind*gambleMult*abilityMult;
   const perRoll=Math.min(90,Math.max(0,(baseQty+flat)*mult)),exp=prob*perRoll*rolls;
-  results[k]={prob,perRoll,exp,all:exp*boxes};total+=exp;
+  const low=Math.min(90,Math.round(perRoll*.9)),high=Math.min(90,Math.round(perRoll*1.1));
+  results[k]={prob,perRoll,low,high,exp,all:exp*boxes};total+=exp;
  });
- return{results,total,boxes,bitfrag:boxes*.001,prestigeMult,globalMult,positiveWeightBP,heroOdd};
+ return{results,total,boxes,rolls,baseQty,bitfrag:boxes*.001,prestigeMult,globalMult,positiveWeightBP,heroOdd};
 }
-function renderReward(){const R=getReward();$('perbox').textContent=R.total.toFixed(2);$('allbox').textContent=(R.total*R.boxes).toFixed(2);$('bitfrag').textContent=R.bitfrag.toFixed(3);$('rewardResult').innerHTML=`<table><tr><th>素材</th><th>重み確率</th><th>1種類あたり期待個数</th><th>1箱あたり</th><th>開ける箱数分</th></tr>${Object.entries(MATS).map(([k,n])=>{const x=R.results[k];return `<tr><td>${esc(n)}</td><td>${(x.prob*100).toFixed(2)}%</td><td>${x.perRoll.toFixed(2)}</td><td>${x.exp.toFixed(2)}</td><td>${x.all.toFixed(2)}</td></tr>`}).join('')}</table><p class="muted">Prestige倍率 ×${R.prestigeMult.toFixed(2)} ／ 全素材倍率 ×${R.globalMult.toFixed(2)} ／ ${R.boxes}箱 × 平均1.5種類（1〜2種類・半々想定）</p>`}
+function renderReward(){const R=getReward();const tp=$('typesPerRoll');if(tp)tp.value=R.rolls.toFixed(1);const bq=$('baseqty');if(bq)bq.value=R.baseQty;$('perbox').textContent=R.total.toFixed(2);$('allbox').textContent=(R.total*R.boxes).toFixed(2);$('bitfrag').textContent=R.bitfrag.toFixed(3);$('rewardResult').innerHTML=`<table><tr><th>素材</th><th>重み確率</th><th>1種類あたり期待個数</th><th>1種類あたりブレ幅（推測）</th><th>1箱あたり</th><th>開ける箱数分</th></tr>${Object.entries(MATS).map(([k,n])=>{const x=R.results[k];return `<tr><td>${esc(n)}</td><td>${(x.prob*100).toFixed(2)}%</td><td>${x.perRoll.toFixed(2)}</td><td>${x.low}〜${x.high}個</td><td>${x.exp.toFixed(2)}</td><td>${x.all.toFixed(2)}</td></tr>`}).join('')}</table><p class="muted">Prestige倍率 ×${R.prestigeMult.toFixed(2)} ／ 全素材倍率 ×${R.globalMult.toFixed(2)} ／ ${R.boxes}箱 × 素材種類数/抽選 ${R.rolls.toFixed(1)}種類（平均1.5＋種類数追加）／ 基礎個数 ${R.baseQty}個</p><p class="muted">ブレ幅は実測からの推測：実際の個数 ＝ 四捨五入（期待個数 × 0.9〜1.1のランダム係数）。Prestigeは1回で+5%。</p>`}
 function renderBP(){const intervals=[5,6,8,10,12,16,20,26,34];let target=0,rows=[];for(let i=1;i<=20;i++){const interval=intervals[i-1]||40;target+=interval;rows.push([i,interval,target])}const d=Math.max(0,+$('deliveries').value||0),next=rows.find(x=>x[2]>d);$('nextbp').textContent=next?`${next[0]} BP目`:'20BP目以降';$('nextdelivery').textContent=next?`${next[2]} 納品（あと${next[2]-d}）`:'次の40納品区切り';$('bpBalance').textContent=Math.max(0,+$('bpnow').value||0)+' BP';$('totalbpview').textContent=Math.max(0,+$('bptotal').value||0)+' BP';$('bpTable').innerHTML=`<table><tr><th>BP目</th><th>必要納品間隔</th><th>累計納品目標</th><th>残り</th></tr>${rows.map(([i,n,x])=>`<tr><td>${i}</td><td>${n}</td><td>${x}</td><td>${Math.max(0,x-d)}</td></tr>`).join('')}</table>`}
 function renderAction(){
  const t=sumStats(),v=id=>Number($(id).value)||0,ability=$('abilitySelect').value||'';
@@ -814,7 +817,7 @@ $('save').onclick=()=>{const n=$('bn').value.trim()||'構成'+(S.builds.length+1
 $('exp').onclick=()=>{S.materialNames={...(S.materialNames||{})};Object.entries(MATS).forEach(([k,n])=>{if(!['sc','pl','cu','fe','rb','st','al','gl','bd'].includes(k))S.materialNames[k]=n});$('code').value=JSON.stringify(S);$('code').select();notify('バックアップを書き出しました','success')};$('imp').onclick=()=>{try{const x=JSON.parse($('code').value);if(!Array.isArray(x.custom)||!Array.isArray(x.builds)||!Array.isArray(x.cur))throw 0;S={custom:[],builds:[],cur:[],base:{},materials:{},charms:[],meta:{},overrides:{},equippedCharmsList:[],materialNames:{},...x};Object.entries(S.materialNames||{}).forEach(([k,n])=>MATS[k]=n);Object.keys(S.materials||{}).forEach(k=>{if(!MATS[k])MATS[k]=k});buildWeightTable();$('abilitySelect').value=S.ability||'';restoreInputs();save();draw();notify('バックアップを読み込みました','success')}catch(e){notify('バックアップコードを確認してください')}};
 ['q','fr','pq','pfr','sortCards','sortPassives','onlyEquipped'].forEach(id=>$(id)?.addEventListener('input',list));
 document.addEventListener('click',e=>{const ct=e.target.closest('[data-cardtag]'),pt=e.target.closest('[data-passivetag]');if(ct){cardTag=cardTag===ct.dataset.cardtag?'':ct.dataset.cardtag;list()}if(pt){passiveTag=passiveTag===pt.dataset.passivetag?'':pt.dataset.passivetag;list()}});
-['boxes','baseqty','prestige','fallmult','indmult','flat','pct','special','deliveries','bpnow','bptotal','pcount','bitcoin','debuffCount','negatedDebuffs','trialCount','reincarnations'].forEach(id=>$(id).addEventListener('input',()=>{renderReward();renderBP();renderPrestige();renderAction()}));
+['boxes','baseqty','reincarnationsReward','prestige','fallmult','indmult','flat','pct','special','deliveries','bpnow','bptotal','pcount','bitcoin','debuffCount','negatedDebuffs','trialCount','reincarnations'].forEach(id=>$(id).addEventListener('input',()=>{renderReward();renderBP();renderPrestige();renderAction()}));
 $('weightTable').addEventListener('input',renderReward);
 ['actSpd','actRes','speedBP','resBP','actDt','actBt','actRange','trialCount','debuffCount','negatedDebuffs','equippedCharms'].forEach(id=>$(id).addEventListener('input',()=>{renderAction();renderReward()}));
 $('foodWeights').addEventListener('input',renderReward);
@@ -831,10 +834,10 @@ $('ocrAdd').onclick=()=>{const n=$('ocrName').value.trim(),d=$('ocrDesc').value.
 
 // Page navigation: group existing sections without changing their contents or saved data.
 const pageDefs=[
- ['cards','カード'],['passives','パッシブ'],['ability','アビリティ'],['charms','チャーム'],['build','装備・ビルド'],['reward','報酬・素材'],['progress','BP・Prestige'],['ocr','画像登録'],['help','ヘルプ・仕様']
+ ['cards','カード'],['passives','パッシブ'],['charms','チャーム'],['build','装備・ビルド'],['reward','報酬・素材'],['progress','BP・Prestige'],['ocr','画像登録'],['help','ヘルプ・仕様']
 ];
 const pageByHeading=[
- ['カード','cards'],['パッシブ','passives'],['アビリティ選択・条件入力','ability'],['報酬・素材取得シミュレーター','reward'],['BP・納品進行','progress'],['Prestige計算','progress'],['装備中・構成','build'],['現在のビルド効果','build'],['行動パラメータ・ビルド結果','build'],['チャーム','charms'],['画像登録','ocr'],['シーズン層・永続層','help'],['ショップ・ビルドのルール','help'],['構成の比較','build'],['データのバックアップ','build'],['ヘルプ・計算仕様','help']
+ ['カード','cards'],['パッシブ','passives'],['アビリティ選択・条件入力','build'],['報酬・素材取得シミュレーター','reward'],['BP・納品進行','progress'],['Prestige計算','progress'],['装備中・構成','build'],['現在のビルド効果','build'],['行動パラメータ・ビルド結果','build'],['チャーム','charms'],['画像登録','ocr'],['シーズン層・永続層','help'],['ショップ・ビルドのルール','help'],['構成の比較','build'],['データのバックアップ','build'],['ヘルプ・計算仕様','help']
 ];
 const sections=[...document.querySelectorAll('main section')];
 sections.forEach(sec=>{const h=sec.querySelector('h2')?.textContent.trim();const found=pageByHeading.find(([name])=>name===h);sec.dataset.page=found?found[1]:'cards'});
@@ -852,10 +855,11 @@ $('clearBuild').addEventListener('click',()=>{if(!S.cur.length)return notify('�
 $('copyBuild').addEventListener('click',async()=>{const eq=equipped(),t=sumStats();const lines=['【リサセン ビルド】','アビリティ: '+($('abilitySelect').value||'なし'),'カード: '+(eq.filter(c=>c.r!=='passive').map(c=>c.n).join('、')||'なし'),'パッシブ: '+(eq.filter(c=>c.r==='passive').map(c=>c.n).join('、')||'なし'),'チャーム: '+((S.equippedCharmsList||[]).join('、')||'なし'),'効果合計: '+(Object.entries(FIELDS).filter(([k])=>t[k]).map(([k,n])=>n+' '+(t[k]>0?'+':'')+t[k]).join(' / ')||'なし')];try{await navigator.clipboard.writeText(lines.join('\n'));notify('構成をコピーしました','success')}catch(e){$('code').value=lines.join('\n');notify('コピーできない環境のため、バックアップ欄に構成を入れました','info')}});
 $('deleteCardEdit').addEventListener('click',e=>{if(!editingCardId)return;const btn=e.currentTarget;if(btn.dataset.confirm!==editingCardId){btn.dataset.confirm=editingCardId;btn.textContent='もう一度押すと削除／初期化します';return}const id=editingCardId;if((S.custom||[]).some(x=>x.id===id)){S.custom=S.custom.filter(x=>x.id!==id);S.cur=S.cur.filter(x=>x!==id);notify('登録を削除しました','success')}else if(S.overrides&&S.overrides[id]){delete S.overrides[id];notify('初期値に戻しました','success')}btn.dataset.confirm='';btn.textContent='登録を削除／初期値に戻す';save();closeCardEditor();draw()});
 // 入力欄の値を保存して次回も復元する
-const PERSIST_IDS=['boxes','baseqty','prestige','fallmult','indmult','flat','pct','special','deliveries','bpnow','bptotal','pcount','bitcoin','debuffCount','negatedDebuffs','trialCount','reincarnations','foodMode','actSpd','actRes','speedBP','resBP','actDt','actBt','actRange','abilityName','charmName','charmCost','charmDur','charmWear'];
+const PERSIST_IDS=['boxes','baseqty','reincarnationsReward','prestige','fallmult','indmult','flat','pct','special','deliveries','bpnow','bptotal','pcount','bitcoin','debuffCount','negatedDebuffs','trialCount','reincarnations','foodMode','actSpd','actRes','speedBP','resBP','actDt','actBt','actRange','abilityName','charmName','charmCost','charmDur','charmWear'];
 function restoreInputs(){PERSIST_IDS.forEach(id=>{const el=$(id);if(el&&S.meta&&S.meta[id]!==undefined)el.value=S.meta[id]})}
 PERSIST_IDS.forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>{S.meta=S.meta||{};S.meta[id]=el.value;save()})});
 restoreInputs();
+(function(){const a=$('reincarnations'),b=$('reincarnationsReward');if(!a||!b)return;const sync=(from,to)=>{to.value=from.value;S.meta=S.meta||{};S.meta.reincarnations=from.value;S.meta.reincarnationsReward=from.value;save()};a.addEventListener('input',()=>sync(a,b),true);b.addEventListener('input',()=>sync(b,a),true);if(S.meta&&S.meta.reincarnationsReward!==undefined&&S.meta.reincarnations===undefined)a.value=S.meta.reincarnationsReward;b.value=a.value})();
 
 draw();
 
