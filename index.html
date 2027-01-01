@@ -1021,10 +1021,26 @@ const SESSION_KEY='risasen_supabase_session';
 let session=null;try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch(e){}
 let sharedBuilds=[];
 const authHeaders=()=>({apikey:SUPABASE_KEY,'Content-Type':'application/json',...(session?.access_token?{Authorization:'Bearer '+session.access_token}:{})});
-async function supaFetch(path,opts={}){
+async function refreshSession(){
+ if(!session?.refresh_token)return false;
+ try{
+  const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+  if(!res.ok)return false;
+  const data=await res.json();
+  session={...session,...data};localStorage.setItem(SESSION_KEY,JSON.stringify(session));
+  return true;
+ }catch(e){return false}
+}
+async function supaFetch(path,opts={},retried=false){
  const res=await fetch(SUPABASE_URL+path,{...opts,headers:{...authHeaders(),...(opts.headers||{})}});
  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){}
- if(!res.ok)throw new Error(data?.msg||data?.message||data?.error_description||('HTTP '+res.status));
+ if(!res.ok){
+  const msg=data?.msg||data?.message||data?.error_description||('HTTP '+res.status);
+  if(!retried&&/jwt expired|invalid jwt|token.*expired/i.test(msg)&&await refreshSession()){
+   return supaFetch(path,opts,true);
+  }
+  throw new Error(msg);
+ }
  return data;
 }
 function renderShared(){
