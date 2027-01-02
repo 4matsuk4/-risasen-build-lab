@@ -225,7 +225,7 @@ button:hover{border-color:#4ce3ef99;box-shadow:0 4px 16px #0007,0 0 12px #4ce3ef
 [data-cardtag="便利"],[data-passivetag="便利"]{--tc:#ffb3d9}
 [data-cardtag="条件発動"],[data-passivetag="条件発動"]{--tc:#ffb27e}
 [data-cardtag="食材"],[data-passivetag="食材"]{--tc:#a8e063}
-[data-cardtag="リスク"],[data-passivetag="リスク"]{--tc:#ff7e7e}
+[data-cardtag="デバフ"],[data-passivetag="デバフ"]{--tc:#ff7e7e}
 .kpi{background:linear-gradient(160deg,#1c2e52,#111c33);border:1px solid #ffffff18;box-shadow:inset 0 1px 0 #ffffff14}
 .kpi b{background:linear-gradient(92deg,#4ce3ef,#ff9ec4);-webkit-background-clip:text;background-clip:text;color:transparent}
 th{background:linear-gradient(90deg,#1d3260,#2a2350);color:#e6efff}
@@ -351,6 +351,270 @@ body{padding-top:106px}
 .tagrow{flex-wrap:wrap;overflow-x:visible}
 .toolbar{top:var(--bars-h,106px)}
 body{padding-top:var(--bars-h,106px)}
+
+/* スマホ: 絞り込み折りたたみ */
+.filterToggle{display:none}
+@media(max-width:720px){
+ .filterToggle{display:inline-block;padding:6px 14px;font-size:13px}
+ .toolbar{padding:8px;gap:6px}
+ .toolbar input[type=text],.toolbar>input:first-child{padding:8px 10px;font-size:14px}
+ .toolbar.collapsed .tagrow,.toolbar.collapsed select,.toolbar.collapsed .checkline{display:none!important}
+}
+
+@media(max-width:720px){
+ #tabbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #tabbar::-webkit-scrollbar{display:none}
+ #tabbar button{flex:0 0 auto}
+}
+
+/* PC: 横6枚（説明文は調整前どおり見切れる高さに戻す） */
+@media(min-width:851px){
+ #list,#plist{grid-template-columns:repeat(6,1fr);grid-auto-rows:178px}
+}
+
+/* タブバー再固定（最前面・不透明） */
+#topbar{position:fixed!important;top:0!important;left:0;right:0;height:54px;z-index:999!important;background:#0c1529!important}
+#tabbar{position:fixed!important;top:54px!important;left:0;right:0;z-index:998!important;background:#0c1529!important;display:flex!important;visibility:visible!important;opacity:1!important}
+
+/* タグは消費BPの下に改行し、1つずつ独立ピルで表示 */
+.tiletags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;background:none;border:none;padding:0}
+.tiletags span{white-space:nowrap;border:1px solid #4ce3ef55;border-radius:99px;padding:1px 8px;font-size:11px;color:#9fd8e8}
+.card i{font-style:normal}
+
+/* マウスオーバーで説明文全文をポップアップ表示（PCのみ、レイアウトは動かさない） */
+#descTip{position:fixed;z-index:500;max-width:min(340px,90vw);padding:10px 12px;border-radius:10px;background:#0d1830f5;border:1px solid #4ce3ef66;box-shadow:0 12px 32px rgba(0,0,0,.55);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s}
+#descTip.show{opacity:1;visibility:visible}
+#descTip b{display:block;font-size:14px;margin-bottom:4px;color:#fff}
+#descTip span{display:block;font-size:13px;line-height:1.6;color:#d7e3f5}
+
+/* PC: 画面幅に合わせてタイル内の文字サイズを自動調節 */
+@media(min-width:851px){
+ #list .card,#plist .card{width:100%;height:100%;padding:clamp(9px,1vw,13px) clamp(9px,1.1vw,14px)}
+ #list .card b,#plist .card b{font-size:clamp(12.5px,1.25vw,16px)}
+ #list .card small,#plist .card small{font-size:clamp(11px,1.02vw,13px)}
+ #list .card i,#plist .card i{font-size:clamp(10.5px,.98vw,12.5px)}
+ #list .tiletags span,#plist .tiletags span{font-size:clamp(9.5px,.86vw,11px);padding:1px clamp(5px,.6vw,8px)}
+}
+
+/* カード文字サイズ：ユーザーがトップバーで調節（80〜140%、保存される） */
+:root{--tile-font-scale:1}
+#fontScaleCtl{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:#c9d6ea;white-space:nowrap}
+#fontScaleCtl input[type=range]{width:96px;accent-color:#4ce3ef;cursor:pointer}
+#fontScaleCtl output{min-width:3.2em;text-align:right;font-weight:700;color:#fff}
+#fontScaleCtl button{padding:2px 8px;border-radius:99px;font-size:12px}
+@media(max-width:700px){#fontScaleCtl .fslabel{display:none}#fontScaleCtl input[type=range]{width:72px}}
+#list .card b,#plist .card b{font-size:calc(16px*var(--tile-font-scale))}
+#list .card small,#plist .card small{font-size:calc(13px*var(--tile-font-scale))}
+#list .card i,#plist .card i{font-size:calc(12.5px*var(--tile-font-scale))}
+#list .tiletags span,#plist .tiletags span{font-size:calc(11px*var(--tile-font-scale))}
+@media(min-width:851px){
+ #list,#plist{grid-auto-rows:calc(178px*(0.55 + 0.45*var(--tile-font-scale)))}
+ #list .card b,#plist .card b{font-size:calc(clamp(12.5px,1.25vw,16px)*var(--tile-font-scale))}
+ #list .card small,#plist .card small{font-size:calc(clamp(11px,1.02vw,13px)*var(--tile-font-scale))}
+ #list .card i,#plist .card i{font-size:calc(clamp(10.5px,.98vw,12.5px)*var(--tile-font-scale))}
+ #list .tiletags span,#plist .tiletags span{font-size:calc(clamp(9.5px,.86vw,11px)*var(--tile-font-scale))}
+}
+@media(max-width:700px){
+ #list,#plist{grid-auto-rows:calc(166px*(0.55 + 0.45*var(--tile-font-scale)))}
+ #list .card b,#plist .card b{font-size:calc(15px*var(--tile-font-scale))}
+ #list .card small,#plist .card small{font-size:calc(12.5px*var(--tile-font-scale))}
+ #list .card i,#plist .card i{font-size:calc(11.5px*var(--tile-font-scale))}
+}
+@media(max-width:380px){
+ #list,#plist{grid-auto-rows:calc(172px*(0.55 + 0.45*var(--tile-font-scale)))}
+}
+
+/* ===== 見た目カスタマイズ（トップバー「見た目」パネル、設定はブラウザに保存） ===== */
+:root{--r-card:12px;--r-section:16px;--r-ctl:8px;--r-tab:99px;--tile-gap:12px;--tile-h:1;--cols:6;--cols-m:2}
+@media(max-width:1100px){#topbar .muted{display:none}}
+@media(max-width:900px){#fontScaleCtl .fslabel{display:none}}
+#appearanceBtn{padding:5px 14px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+#appearancePanel{position:fixed;z-index:650;top:116px;right:12px;width:min(370px,94vw);max-height:calc(100dvh - 132px);overflow-y:auto;background:#0d1830f7;border:1px solid color-mix(in srgb,var(--cyan) 45%,transparent);border-radius:16px;box-shadow:0 20px 52px rgba(0,0,0,.6);padding:16px;backdrop-filter:blur(10px);display:none}
+#appearancePanel.open{display:block}
+@media(max-width:700px){#appearancePanel{top:auto;bottom:0;right:0;left:0;width:auto;max-height:82dvh;border-radius:20px 20px 0 0}}
+#appearancePanel h3{margin:0 0 4px;font-size:16px;color:#fff}
+#appearancePanel .ap-note{font-size:12px;color:var(--muted);margin-bottom:12px}
+#appearanceClose{float:right;border-radius:99px;padding:4px 12px}
+.ap-group{margin:0 0 13px}
+.ap-group>div:first-child{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.ap-opts{display:flex;flex-wrap:wrap;gap:6px}
+.ap-opts button{padding:5px 12px;border-radius:99px;font-size:12.5px}
+.ap-opts button.on{background:var(--cyan);border-color:var(--cyan);color:#06202a;font-weight:800}
+.ap-colors{display:flex;gap:16px;align-items:center}
+.ap-colors label{flex-direction:row;align-items:center;gap:7px;font-size:12.5px;color:var(--tx)}
+.ap-colors input[type=color]{width:44px;height:30px;padding:2px;cursor:pointer}
+#appearanceReset{width:100%;padding:9px;border-radius:10px;font-weight:700;margin-top:4px}
+
+/* テーマ色を主要パーツへ反映 */
+.hero h1 span{background:linear-gradient(92deg,var(--cyan),color-mix(in srgb,var(--cyan) 45%,var(--pink)),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2::before{background:linear-gradient(180deg,var(--cyan),var(--pink));box-shadow:0 0 12px color-mix(in srgb,var(--cyan) 55%,transparent)}
+#tabbar button.active{background:linear-gradient(92deg,var(--cyan),color-mix(in srgb,var(--cyan) 45%,var(--pink)),var(--pink));box-shadow:0 4px 18px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.card .eqbadge{background:linear-gradient(92deg,var(--cyan),color-mix(in srgb,var(--cyan) 55%,#fff))}
+#save,#add,#padd,#ocrAdd,#exp,#addMat{background:linear-gradient(92deg,var(--cyan),color-mix(in srgb,var(--cyan) 60%,#7ee8c7));box-shadow:0 6px 20px color-mix(in srgb,var(--cyan) 28%,transparent)}
+#mypageEdgeBtn{background:linear-gradient(180deg,var(--cyan),color-mix(in srgb,var(--cyan) 60%,#7ee8c7))}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--pink))}
+.tiletags span{border-color:color-mix(in srgb,var(--cyan) 40%,transparent);color:color-mix(in srgb,var(--cyan) 70%,#fff)}
+#descTip{border-color:color-mix(in srgb,var(--cyan) 45%,transparent)}
+
+/* 角丸・列数・間隔・高さ */
+.card{border-radius:var(--r-card)}
+.card::before{border-radius:var(--r-card) var(--r-card) 0 0}
+section{border-radius:var(--r-section)}
+button,input,select,textarea{border-radius:var(--r-ctl)}
+#tabbar button{border-radius:var(--r-tab)}
+#list,#plist{gap:var(--tile-gap)}
+@media(min-width:851px){
+ #list,#plist{grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:calc(178px*(0.55 + 0.45*var(--tile-font-scale))*var(--tile-h))}
+}
+@media(max-width:700px){
+ #list,#plist{grid-template-columns:repeat(var(--cols-m),1fr);grid-auto-rows:calc(166px*(0.55 + 0.45*var(--tile-font-scale))*var(--tile-h))}
+}
+@media(max-width:380px){
+ #list,#plist{grid-auto-rows:calc(172px*(0.55 + 0.45*var(--tile-font-scale))*var(--tile-h))}
+}
+
+/* 背景 */
+html[data-bg="dark"] body{background:radial-gradient(900px 480px at 12% -6%,#12283d4d,transparent 60%),radial-gradient(820px 460px at 92% 0%,#33142b40,transparent 60%),#05080f;background-attachment:fixed}
+html[data-bg="bright"] body{background:radial-gradient(900px 480px at 12% -6%,#2a5a7d80,transparent 60%),radial-gradient(820px 460px at 92% 0%,#7d2f6680,transparent 60%),radial-gradient(700px 520px at 50% 115%,#24507d66,transparent 60%),#16233f;background-attachment:fixed}
+html[data-bg="plain"] body{background:#0a0f1e}
+html[data-grid="off"] body::before{display:none}
+
+/* 光り方 */
+html[data-glow="none"] .card,html[data-glow="none"] section,html[data-glow="none"] .hero,html[data-glow="none"] #tabbar button.active,html[data-glow="none"] button:hover{box-shadow:none}
+html[data-glow="none"] h2::before{box-shadow:none}
+html[data-glow="weak"] .card{box-shadow:0 3px 10px #0006}
+html[data-glow="weak"] .card:hover{box-shadow:0 8px 20px #0008}
+html[data-glow="strong"] .card{box-shadow:0 6px 18px #0006,0 0 16px color-mix(in srgb,var(--c) 35%,transparent)}
+html[data-glow="strong"] .card:hover{box-shadow:0 14px 30px #0009,0 0 30px color-mix(in srgb,var(--c) 60%,transparent)}
+html[data-glow="strong"] .card.on{box-shadow:0 10px 28px #0009,0 0 36px color-mix(in srgb,var(--cyan) 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--cyan) 60%,transparent)}
+
+/* フォント */
+html[data-font="gothic"] .hero h1,html[data-font="gothic"] #topbar>b,html[data-font="gothic"] h2,html[data-font="gothic"] h3,html[data-font="gothic"] #tabbar button,html[data-font="gothic"] .card b,html[data-font="gothic"] .legend,html[data-font="gothic"] .tagchip,html[data-font="gothic"] summary{font-family:"Noto Sans JP",sans-serif;font-weight:800}
+html[data-font="standard"] .hero h1,html[data-font="standard"] #topbar>b,html[data-font="standard"] h2,html[data-font="standard"] h3,html[data-font="standard"] #tabbar button,html[data-font="standard"] .card b,html[data-font="standard"] .legend,html[data-font="standard"] .tagchip,html[data-font="standard"] summary{font-family:system-ui,"Yu Gothic",sans-serif;font-weight:700}
+
+/* カーソル・アニメーション */
+html[data-cursor="standard"] body{cursor:auto}
+html[data-cursor="standard"] body :is(button,a,summary,label,select,input[type=checkbox],input[type=file]){cursor:pointer}
+html[data-cursor="standard"] body :is(input[type=text],input[type=number],input:not([type]),textarea){cursor:text}
+html[data-anim="off"] *,html[data-anim="off"] *::before,html[data-anim="off"] *::after{transition:none!important;animation:none!important}
+html[data-anim="off"] .card:hover,html[data-anim="off"] button:hover,html[data-anim="off"] #tabbar button:hover{transform:none}
+
+/* ヒーロー */
+html[data-hero="compact"] .hero{padding:13px 20px 11px;margin-bottom:10px}
+html[data-hero="compact"] .hero h1{font-size:22px}
+html[data-hero="compact"] .hero-chips{margin-top:8px}
+html[data-hero="hide"] .hero{display:none}
+
+/* 説明文の行数 */
+html[data-desc="2"] #list .card small,html[data-desc="2"] #plist .card small{-webkit-line-clamp:2;line-clamp:2}
+html[data-desc="3"] #list .card small,html[data-desc="3"] #plist .card small{-webkit-line-clamp:3;line-clamp:3}
+html[data-desc="6"] #list .card small,html[data-desc="6"] #plist .card small{-webkit-line-clamp:6;line-clamp:6}
+
+/* タグ・消費BP */
+html[data-tags="text"] .tiletags{gap:2px}
+html[data-tags="text"] .tiletags span{border:none;background:none;padding:0}
+html[data-tags="text"] .tiletags span+span::before{content:"・";color:var(--muted)}
+html[data-tags="hide"] .tiletags{display:none}
+html[data-meta="hide"] #list .card i,html[data-meta="hide"] #plist .card i{font-size:0;line-height:0}
+html[data-meta="hide"] .tiletags{margin-top:0}
+
+/* レア度バー */
+html[data-raritybar="left"] .card::before{display:none}
+html[data-raritybar="top"] .card{border-left:1px solid #ffffff1a}
+html[data-raritybar="none"] .card{border-left:1px solid #ffffff1a}
+html[data-raritybar="none"] .card::before{display:none}
+
+/* 装備中の強調 */
+html[data-equipped="strong"] .card.on{outline:2px solid var(--cyan);outline-offset:-2px;background:linear-gradient(165deg,#35538a,#1e3460 70%)}
+html[data-equipped="strong"] .card .eqbadge{font-size:11.5px;padding:2px 9px}
+html[data-equipped="badge"] .card.on{background:linear-gradient(165deg,#1a2a4a,#101a30 70%);border-color:#ffffff1a;box-shadow:0 6px 18px #0006,inset 0 1px 0 #ffffff12}
+
+/* 編集ボタン・ツールチップ・絞り込みチップ */
+html[data-editbtn="always"] .card-edit{opacity:1;visibility:visible;transform:none}
+html[data-editbtn="hide"] .card-edit{display:none}
+html[data-tooltip="off"] #descTip{display:none!important}
+html[data-filterchips="hide"] .tagrow{display:none!important}
+
+/* タブの形 */
+html[data-tabstyle="square"] #tabbar button{border-radius:5px}
+html[data-tabstyle="underline"] #tabbar button{background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;box-shadow:none}
+html[data-tabstyle="underline"] #tabbar button.active{background:transparent;color:var(--cyan);border-bottom-color:var(--cyan);box-shadow:none}
+html[data-tabstyle="underline"] #tabbar button:hover{transform:none}
+
+/* カード背景・文字の寄せ */
+html[data-cardbg="flat"] .card{background:#121e33}
+html[data-cardbg="flat"] .card.on{background:#22365c}
+html[data-cardbg="clear"] .card{background:#ffffff08}
+html[data-cardbg="clear"] .card.on{background:#ffffff14}
+html[data-align="center"] #list .card,html[data-align="center"] #plist .card{text-align:center}
+html[data-align="center"] .tiletags{justify-content:center}
+
+/* タブの光のマスク切れ対策：余白を増やして影を収める */
+#tabbar{padding:10px 14px;overflow:visible}
+#tabbar button.active{box-shadow:0 3px 12px color-mix(in srgb,var(--cyan) 32%,transparent)}
+@media(max-width:720px){
+ #tabbar{overflow-x:auto;overflow-y:hidden;padding:10px 12px}
+ #tabbar button.active{box-shadow:0 2px 8px color-mix(in srgb,var(--cyan) 30%,transparent)}
+}
+/* タグのテキスト表示：最初のタグにもドットを付ける */
+html[data-tags="text"] .tiletags span::before{content:"・";color:var(--muted)}
+
+/* 四角設定：パネルやピルも含めて角丸を全部なくす */
+html[data-tabstyle="square"] #tabbar button{border-radius:0}
+html[data-radius="square"] .card,html[data-radius="square"] .card::before,html[data-radius="square"] section,
+html[data-radius="square"] .hero,html[data-radius="square"] .toolbar,html[data-radius="square"] .legend,
+html[data-radius="square"] .notice,html[data-radius="square"] .kpi,html[data-radius="square"] details,
+html[data-radius="square"] .slot,html[data-radius="square"] .pill,html[data-radius="square"] .tagchip,
+html[data-radius="square"] .tiletags span,html[data-radius="square"] .card .eqbadge,
+html[data-radius="square"] .hero-chips span,html[data-radius="square"] #appearanceBtn,
+html[data-radius="square"] #appearancePanel,html[data-radius="square"] .ap-opts button,
+html[data-radius="square"] #fontScaleCtl button,html[data-radius="square"] .filterToggle,
+html[data-radius="square"] #mypageEdgeBtn,html[data-radius="square"] #descTip,
+html[data-radius="square"] #tabbar button,html[data-radius="square"] button,
+html[data-radius="square"] input,html[data-radius="square"] select,html[data-radius="square"] textarea,
+html[data-radius="square"] .two,html[data-radius="square"] #pageLabel{border-radius:0!important}
+
+
+/* ===== おしゃれUI仕上げ：ガラス感・マイクロインタラクション・パネル整理 ===== */
+::selection{background:color-mix(in srgb,var(--cyan) 55%,transparent);color:#fff}
+*{scrollbar-width:thin}
+section{border-color:color-mix(in srgb,var(--cyan) 16%,#ffffff14);box-shadow:0 14px 36px #0007,inset 0 1px 0 #ffffff1c}
+.toolbar{backdrop-filter:blur(12px)}
+.legend,.toolbar-note{letter-spacing:.06em}
+.hero h1 span{background-size:220% 100%;animation:heroPan 9s ease-in-out infinite alternate}
+@keyframes heroPan{from{background-position:0% 0}to{background-position:100% 0}}
+button:active{transform:scale(.98)}
+.ap-opts button:hover{border-color:var(--cyan);color:#fff}
+.ap-cat{margin:18px 0 11px;padding-top:13px;border-top:1px solid #ffffff1a;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--cyan)}
+#appearanceClose{position:sticky;top:0;z-index:2;background:#16263f}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 22%,transparent),0 0 16px color-mix(in srgb,var(--cyan) 25%,transparent)}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important}
+ .card:hover,button:hover,#tabbar button:hover{transform:none}
+}
+html[data-anim="off"] .hero h1 span{animation:none}
+
+
+/* タブの色欠け対策：グラデーションを明るく均一に、縁まで色を乗せ、影は小さく */
+#tabbar{padding:10px 18px}
+#tabbar button{margin:2px 0;background-clip:padding-box}
+#tabbar button.active{position:relative;z-index:1;color:#0b1020;font-weight:800;
+ border:1px solid color-mix(in srgb,var(--cyan) 65%,#fff);
+ background:linear-gradient(92deg,color-mix(in srgb,var(--cyan) 72%,#fff),color-mix(in srgb,var(--cyan) 45%,var(--pink)),color-mix(in srgb,var(--pink) 72%,#fff));
+ background-origin:border-box;background-clip:border-box;
+ box-shadow:inset 0 1px 0 #ffffff66,0 2px 8px color-mix(in srgb,var(--cyan) 30%,transparent)}
+@media(max-width:720px){#tabbar{padding:10px 14px}}
+
+/* 文字サイズスライダー：つまみが両端まで行けるように余白と枠を外す */
+#fontScaleCtl input[type=range]{-webkit-appearance:none;appearance:none;padding:0;border:none;background:transparent;height:20px;box-shadow:none}
+#fontScaleCtl input[type=range]:focus{box-shadow:none;outline:2px solid color-mix(in srgb,var(--cyan) 55%,transparent);outline-offset:3px;border-radius:99px}
+#fontScaleCtl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:#2c3f61}
+#fontScaleCtl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--cyan);border:2px solid #0b1020;box-shadow:0 0 10px color-mix(in srgb,var(--cyan) 60%,transparent);cursor:pointer}
+#fontScaleCtl input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#2c3f61}
+#fontScaleCtl input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--cyan);border:2px solid #0b1020;box-shadow:0 0 10px color-mix(in srgb,var(--cyan) 60%,transparent);cursor:pointer}
+
+/* 2枠バッジ：名前と間隔をあけ、オレンジ枠だけにしてなじませる */
+.two{margin-left:.5em;background:transparent;border:1px solid #ff9b45;color:#ffb27e;padding:0 5px;border-radius:4px;font-size:.66em;font-weight:700;vertical-align:middle;white-space:nowrap}
 </style></head><body><div id="toast" role="alert" aria-live="assertive"></div><nav id="topbar"><b style="color:var(--cyan)">リサセン 総合ビルドラボ α版</b><span class="muted">調整中・ビルド管理</span><button id="installBtn" type="button" hidden style="margin-left:auto;border-radius:99px;padding:5px 14px;font-size:12.5px;font-weight:700">アプリを入れる</button></nav><nav id="tabbar" aria-label="ページ切り替え"></nav><main>
 <header class="hero"><h1>リサセン <span>総合ビルドラボ</span> α版</h1><div class="muted">調整中｜ビルド・報酬計算・BP・Prestigeをまとめて管理</div><div class="hero-chips" id="heroCounts"></div></header>
 <div class="left">
@@ -372,7 +636,7 @@ body{padding-top:var(--bars-h,106px)}
 </section>
 <section><h2>アビリティ選択・条件入力</h2>
 <div class="notice">アビリティを1つ選択すると、カード・パッシブより先にアビリティ効果を計算へ反映します。条件が必要な効果は下の入力欄で指定してください。</div>
-<label>有効アビリティ<select id="abilitySelect"><option value="">なし</option></select></label>
+<label style="display:none">有効アビリティ<select id="abilitySelect"><option value="">なし</option></select></label>
 <div class="grid2">
 <label>打ち消されていないデバフ種類数<input id="debuffCount" type="number" min="0" value="0"></label>
 <label>打ち消したデバフ種類数<input id="negatedDebuffs" type="number" min="0" value="0"></label>
@@ -382,6 +646,8 @@ body{padding-top:var(--bars-h,106px)}
 
 </div>
 <div id="abilitySummary" class="notice muted">アビリティ未選択</div>
+<h3>アビリティ一覧（タップで選択）</h3><div class="grid" id="abilityList"></div>
+
 <div id="foodWeights" class="grid2" style="display:none"></div>
 </section>
 <section><h2>報酬・素材取得シミュレーター</h2>
@@ -701,8 +967,8 @@ function nameHtml(n){
 }
 
 // 効果タグ：数値効果と説明文から自動判定して絞り込みに使う
-const EFFECT_TAGS=['重み','素材アップ','移動','転倒対策','時間短縮','便利','条件発動','食材','リスク'];
-const TAG_OVERRIDES={'逆転の発想':['便利','リスク'],'スケープゴート':['転倒対策','便利'],'ニアピックアップ':['便利'],'ショートカット':['便利'],'青写真':['便利'],'カードコレクター':['便利']};
+const EFFECT_TAGS=['重み','素材アップ','移動','転倒対策','時間短縮','便利','条件発動','食材','デバフ'];
+const TAG_OVERRIDES={'逆転の発想':['便利','デバフ'],'スケープゴート':['転倒対策','便利'],'ニアピックアップ':['便利'],'ショートカット':['便利'],'青写真':['便利'],'カードコレクター':['便利']};
 function tagsOf(c){
  if(TAG_OVERRIDES[c.n])return TAG_OVERRIDES[c.n];
  const e=c.e||{},d=c.d||'',t=new Set();
@@ -715,7 +981,7 @@ function tagsOf(c){
  if(e.range||e.carry||(e.types||0)>0||(e.cap||0)>0||has(/無制限|限定|優先|無効化|範囲|運搬容量|持てる|開封可能|月初|1PP獲得/))t.add('便利');
  if(has(/次回|連続|転倒後|獲得時|成功ごと|50%|確率|チンチロ|経過|箱ごとに|無転倒|開封時に|納品時に|納品ごと/))t.add('条件発動');
  if(has(/食材|カテゴリ|主食|調味料|野菜|肉・魚|果物|卵・乳/))t.add('食材');
- if((e.spd||0)<0||(e.dt||0)>0||(e.bt||0)>0||(e.trip||0)>0||(e.hp||0)<0||(e.hunger||0)<0||(e.pct||0)<0||(e.flat||0)<0||(e.types||0)<0||(e.cap||0)<0||e.gamble||e.oniGamble||has(/借金|素材0個|個数上限 -/))t.add('リスク');
+ if((e.spd||0)<0||(e.dt||0)>0||(e.bt||0)>0||(e.trip||0)>0||(e.hp||0)<0||(e.hunger||0)<0||(e.pct||0)<0||(e.flat||0)<0||(e.types||0)<0||(e.cap||0)<0||e.gamble||e.oniGamble||has(/借金|素材0個|個数上限 -/))t.add('デバフ');
  return EFFECT_TAGS.filter(x=>t.has(x));
 }
 let cardTag='',passiveTag='';
@@ -725,7 +991,7 @@ function renderTagChips(){
  mk($('cardTags'),all().filter(c=>c.r!=='passive'),cardTag,'cardtag');
  mk($('passiveTags'),all().filter(c=>c.r==='passive'),passiveTag,'passivetag');
 }
-function tile(c){const meta=c.r==='passive'?(RN[c.rarity||'common']||'コモン')+(PASSIVE_TAGS[c.n]?'　'+PASSIVE_TAGS[c.n]:'')+'　'+(c.ppCost??({common:1,rare:2,epic:2,legendary:3}[c.rarity||'common']||1))+'PP':(RN[c.r]||c.r)+' '+(BP[c.r]||'')+'BP';const on=S.cur.includes(c.id);const tg=tagsOf(c);return `<div class="card-wrap"><button class="card ${c.r}${c.r==='passive'?' '+(c.rarity||'common'):''}${on?' on':''}" data-t="${esc(c.id)}" aria-pressed="${on}">${on?'<span class="eqbadge">装備中</span>':''}<b>${nameHtml(c.n)}${c.s>1?'<span class="two">2枠</span>':''}</b><small>${esc(c.d||'効果説明なし')}</small><i>${meta}${tg.length?'　<span class="tiletags">'+tg.join('・')+'</span>':''}</i></button><button class="card-edit" type="button" data-edit-card="${esc(c.id)}" aria-label="${esc(c.n)}を編集" title="編集">✎</button></div>`}
+function tile(c){const meta=c.r==='passive'?(RN[c.rarity||'common']||'コモン')+(PASSIVE_TAGS[c.n]?'　'+PASSIVE_TAGS[c.n]:'')+'　'+(c.ppCost??({common:1,rare:2,epic:2,legendary:3}[c.rarity||'common']||1))+'PP':(RN[c.r]||c.r)+' '+(BP[c.r]||'')+'BP';const on=S.cur.includes(c.id);const tg=tagsOf(c);return `<div class="card-wrap"><button class="card ${c.r}${c.r==='passive'?' '+(c.rarity||'common'):''}${on?' on':''}" data-t="${esc(c.id)}" aria-pressed="${on}">${on?'<span class="eqbadge">装備中</span>':''}<b>${nameHtml(c.n)}${c.s>1?'<span class="two">2枠</span>':''}</b><small>${esc(c.d||'効果説明なし')}</small><i>${meta}${tg.length?'<span class="tiletags">'+tg.map(function(x){return '<span>'+x+'</span>'}).join('')+'</span>':''}</i></button><button class="card-edit" type="button" data-edit-card="${esc(c.id)}" aria-label="${esc(c.n)}を編集" title="編集">✎</button></div>`}
 function list(){const q=$('q').value.trim().toLowerCase(),r=$('fr').value,pq=$('pq').value.trim().toLowerCase(),pr=$('pfr')?.value||'',sort=$('sortCards')?.value||'rarity',psort=$('sortPassives')?.value||'rarity',onlyEq=$('onlyEquipped')?.checked;const rank={common:0,rare:1,epic:2,legendary:3};let cards=all().filter(c=>c.r!=='passive'&&(!r||c.r===r)&&(!cardTag||tagsOf(c).includes(cardTag))&&(!onlyEq||S.cur.includes(c.id))&&(`${c.n}${c.d}${RN[c.r]||''}${tagsOf(c).join('')}`).toLowerCase().includes(q));cards.sort((a,b)=>sort==='name'?a.n.localeCompare(b.n,'ja'):sort==='equipped'?(S.cur.includes(b.id)-S.cur.includes(a.id))||(rank[a.r]-rank[b.r]):(rank[a.r]-rank[b.r])||a.n.localeCompare(b.n,'ja'));let pas=all().filter(c=>c.r==='passive'&&(!pr||(c.rarity||'common')===pr)&&(!passiveTag||tagsOf(c).includes(passiveTag))&&(!onlyEq||S.cur.includes(c.id))&&(`${c.n}${c.d}${RN[c.rarity||'common']||''}${PASSIVE_TAGS[c.n]||''}${tagsOf(c).join('')}`).toLowerCase().includes(pq));pas.sort((a,b)=>psort==='name'?a.n.localeCompare(b.n,'ja'):psort==='equipped'?(S.cur.includes(b.id)-S.cur.includes(a.id))||(rank[a.rarity||'common']-rank[b.rarity||'common']):(rank[a.rarity||'common']-rank[b.rarity||'common'])||a.n.localeCompare(b.n,'ja'));$('list').innerHTML=cards.map(tile).join('')||'<p class="muted">該当カードなし</p>';$('plist').innerHTML=pas.map(tile).join('')||'<p class="muted">該当パッシブなし</p>';if($('cardCount'))$('cardCount').textContent=cards.length+'件';if($('passiveCount'))$('passiveCount').textContent=pas.length+'件';const hc=$('heroCounts');if(hc)hc.innerHTML='<span>カード '+all().filter(c=>c.r!=='passive').length+'</span><span>パッシブ '+all().filter(c=>c.r==='passive').length+'</span><span>チャーム '+(S.charms||[]).length+'</span><span>装備中 '+S.cur.length+'</span>';renderTagChips()}
 let editingCardId=null;
 // 編集パネルをページ本体直下へ移動し、親セクションのレイアウトや重なり順の影響を受けないようにする。
@@ -1116,7 +1382,8 @@ document.addEventListener('click',async e=>{
  const load=e.target.closest('[data-shareload]'),del=e.target.closest('[data-sharedel]'),cmp=e.target.closest('[data-sharecompare]');
  if(load){const b=sharedBuilds.find(x=>x.id===load.dataset.shareload);if(!b)return;applySettings(b.settings,b);save();draw();notify(b.author+'さんのビルドを呼び出しました','success')}
  if(cmp){const b=sharedBuilds.find(x=>x.id===cmp.dataset.sharecompare);if(b)showCompare((b.author||'')+'｜'+(b.title||'無題'),b.settings,b)}
-  if(del){if(!del.dataset.confirm){del.dataset.confirm='1';del.textContent='もう一度押して削除';return}
+ if(del&&session?.demo){sharedBuilds=sharedBuilds.filter(b=>b.id!==del.dataset.sharedel);renderShared();notify('削除しました（デモ）','success');return}
+ if(del){if(!del.dataset.confirm){del.dataset.confirm='1';del.textContent='もう一度押して削除';return}
   try{await supaFetch('/rest/v1/shared_builds?id=eq.'+encodeURIComponent(del.dataset.sharedel),{method:'DELETE'});await loadShared();notify('削除しました','success')}
   catch(err){notify('削除に失敗しました: '+err.message)}}
 });
@@ -1141,6 +1408,242 @@ draw();
 </script>
 <script>
 (function(){function fit(){var t=document.getElementById('topbar'),b=document.getElementById('tabbar');if(!t||!b)return;document.documentElement.style.setProperty('--bars-h',(t.offsetHeight+b.offsetHeight)+'px')}window.addEventListener('resize',fit);fit();setTimeout(fit,300)})();
+</script>
+
+<script>
+document.querySelectorAll('.toolbar').forEach(function(tb){
+ var btn=document.createElement('button');btn.type='button';btn.className='filterToggle';
+ function label(){btn.textContent=tb.classList.contains('collapsed')?'絞り込みを開く ▾':'絞り込みを閉じる ▴'}
+ btn.addEventListener('click',function(){tb.classList.toggle('collapsed');label()});
+ tb.appendChild(btn);
+ if(window.innerWidth<=720)tb.classList.add('collapsed');
+ label();
+});
+</script>
+
+<script>
+// アビリティ一覧（説明付き、タップで選択）
+(function(){
+ var list=document.getElementById('abilityList'),sel=document.getElementById('abilitySelect');
+ if(!list||typeof ABILITIES==='undefined')return;
+ function render(){
+  list.innerHTML=ABILITIES.map(function(a){
+   var on=sel&&sel.value===a[0];
+   return '<div class="card'+(on?' equipped':'')+'" data-ability="'+a[0]+'"><b>'+a[0]+'</b><small>'+a[1]+'</small>'+(on?'<span class="badge">選択中</span>':'')+'</div>';
+  }).join('');
+ }
+ list.addEventListener('click',function(e){
+  var c=e.target.closest('[data-ability]');if(!c||!sel)return;
+  sel.value=(sel.value===c.dataset.ability?'':c.dataset.ability);
+  sel.dispatchEvent(new Event('change',{bubbles:true}));render();
+ });
+ if(sel)sel.addEventListener('change',render);
+ render();
+ // 関係のある入力欄だけ表示
+ var REL={'debuffCount':['デバフこそ正義'],'negatedDebuffs':[],'trialCount':['七転八起'],'reincarnations':['輪廻転生'],'foodMode':['ゼネラリスト配達員']};
+ function inputs(){
+  var a=sel?sel.value:'';
+  Object.keys(REL).forEach(function(id){
+   var el=document.getElementById(id);if(!el)return;
+   var lab=el.closest('label');if(lab)lab.style.display=REL[id].includes(a)?'':'none';
+  });
+ }
+ var _render=render;render=function(){_render();inputs()};
+ if(sel)sel.addEventListener('change',inputs);
+ inputs();
+
+})();
+</script>
+<script>
+(function(){
+ if(!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+ var tip=document.createElement('div');tip.id='descTip';tip.setAttribute('role','tooltip');
+ tip.innerHTML='<b></b><span></span>';document.body.appendChild(tip);
+ var cur=null,timer=null;
+ function hide(){clearTimeout(timer);timer=null;cur=null;tip.classList.remove('show')}
+ function show(wrap){
+  var card=wrap.querySelector('.card');if(!card)return;
+  var small=card.querySelector('small');if(!small)return;
+  var nameEl=card.querySelector('b'),name='';
+  if(nameEl){var clone=nameEl.cloneNode(true);var two=clone.querySelector('.two');if(two)two.remove();name=clone.textContent.trim()}
+  tip.querySelector('b').textContent=name;
+  tip.querySelector('span').textContent=small.textContent.trim();
+  tip.classList.add('show');
+  var r=card.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  var left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);
+  var top=r.top-h-10;
+  if(top<116)top=r.bottom+10;
+  tip.style.left=left+'px';tip.style.top=top+'px';
+ }
+ document.addEventListener('mouseover',function(e){
+  var wrap=e.target.closest?e.target.closest('#list .card-wrap,#plist .card-wrap'):null;
+  if(wrap===cur)return;
+  hide();
+  if(!wrap)return;
+  cur=wrap;
+  timer=setTimeout(function(){if(cur===wrap)show(wrap)},document.documentElement.dataset.tooltip==='instant'?0:150);
+ });
+ document.addEventListener('mouseout',function(e){
+  if(!cur)return;
+  if(e.relatedTarget&&cur.contains(e.relatedTarget))return;
+  var w2=e.target.closest?e.target.closest('#list .card-wrap,#plist .card-wrap'):null;
+  if(w2===cur)hide();
+ });
+ document.addEventListener('click',hide,true);
+ window.addEventListener('scroll',hide,true);
+ window.addEventListener('resize',hide);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+})();
+</script>
+<script>
+(function(){
+ var KEY='risasen_tile_font_scale';
+ var bar=document.getElementById('topbar');if(!bar)return;
+ var ctl=document.createElement('span');ctl.id='fontScaleCtl';
+ ctl.innerHTML='<span class="fslabel">カード文字</span><button type="button" data-fs="-5" aria-label="文字を小さく">A-</button><input type="range" min="80" max="140" step="5" value="100" aria-label="カードの文字サイズ"><button type="button" data-fs="5" aria-label="文字を大きく">A+</button><output>100%</output>';
+ bar.appendChild(ctl);
+ var range=ctl.querySelector('input'),out=ctl.querySelector('output');
+ function apply(v,save){
+  v=Math.min(140,Math.max(80,Math.round(v/5)*5));
+  range.value=v;out.textContent=v+'%';
+  document.documentElement.style.setProperty('--tile-font-scale',v/100);
+  if(save){try{localStorage.setItem(KEY,String(v))}catch(e){}}
+ }
+ var saved=100;
+ try{saved=parseInt(localStorage.getItem(KEY),10)||100}catch(e){}
+ apply(saved,false);
+ range.addEventListener('input',function(){apply(+range.value,true)});
+ ctl.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-fs]'):null;if(!b)return;
+  apply(+range.value+(+b.dataset.fs),true);
+ });
+ out.title='クリックで100%に戻す';out.style.cursor='pointer';
+ out.addEventListener('click',function(){apply(100,true)});
+})();
+</script>
+<script>
+(function(){
+ var KEY='risasen_appearance_v1';
+ var DEFAULTS={accent:'#4ce3ef',sub:'#ff71bd',bg:'std',grid:'on',glow:'std',radius:'std',font:'dot',cursor:'neon',anim:'on',hero:'std',cols:'6',colsm:'2',gap:'std',density:'std',desc:'4',tags:'pill',meta:'show',raritybar:'both',equipped:'std',editbtn:'hover',tooltip:'std',filterchips:'show',tabstyle:'pill',cardbg:'grad',align:'left'};
+ var THEMES={neon:['#4ce3ef','#ff71bd'],green:['#5ee8a2','#d9e85e'],sunset:['#ffb27e','#ff6fae'],violet:['#b49ae0','#6fb7ff'],ice:['#8fd8ff','#d6f2ff'],gold:['#ffd76a','#ff9b45'],mono:['#d7dee9','#8fa3bd']};
+ var PRESETS={
+  std:{},
+  tactical:{accent:'#d9a441',sub:'#8a9a5b',bg:'dark',glow:'weak',radius:'square',tabstyle:'square',cardbg:'flat',cursor:'standard'},
+  simple:{bg:'plain',grid:'off',glow:'none',radius:'small',font:'gothic',cursor:'standard',anim:'off',hero:'compact',tags:'text',cardbg:'flat'},
+  fuwari:{accent:'#ff9ec4',sub:'#b49ae0',glow:'strong',radius:'round',font:'gothic',bg:'bright'},
+  focus:{hero:'hide',desc:'2',tags:'hide',density:'compact',cols:'7',filterchips:'hide',glow:'weak',anim:'off'}
+ };
+ var GROUPS=[
+  ['theme','テーマ色',[['neon','ネオン'],['green','グリーン'],['sunset','サンセット'],['violet','バイオレット'],['ice','アイス'],['gold','ゴールド'],['mono','モノクロ']]],
+  ['bg','背景',[['std','標準'],['dark','暗め'],['bright','明るめ'],['plain','無地']]],
+  ['grid','背景の格子',[['on','あり'],['off','なし']]],
+  ['glow','光り方',[['none','なし'],['weak','弱め'],['std','標準'],['strong','強め']]],
+  ['radius','角の丸み',[['square','四角'],['small','少し丸'],['std','標準'],['round','丸い']]],
+  ['font','見出し・名前のフォント',[['dot','ドット'],['gothic','太ゴシック'],['standard','標準']]],
+  ['cursor','カーソル',[['neon','ネオン矢印'],['standard','標準']]],
+  ['anim','アニメーション',[['on','あり'],['off','なし']]],
+  ['hero','上部の見出し',[['std','標準'],['compact','小さめ'],['hide','非表示']]],
+  ['cols','PCの横の枚数',[['4','4枚'],['5','5枚'],['6','6枚'],['7','7枚'],['8','8枚']]],
+  ['colsm','スマホの横の枚数',[['2','2枚'],['3','3枚']]],
+  ['gap','枠同士の間隔',[['narrow','狭い'],['std','標準'],['wide','広い']]],
+  ['density','枠の高さ',[['compact','コンパクト'],['std','標準'],['roomy','ゆったり']]],
+  ['desc','説明文の行数',[['2','2行'],['3','3行'],['4','4行'],['6','6行']]],
+  ['tags','タグの表示',[['pill','ピル'],['text','テキスト'],['hide','非表示']]],
+  ['meta','消費BP・PPの表示',[['show','表示'],['hide','非表示']]],
+  ['raritybar','レア度の色バー',[['both','左＋上'],['left','左だけ'],['top','上だけ'],['none','なし']]],
+  ['equipped','装備中の強調',[['std','標準'],['strong','強め'],['badge','バッジだけ']]],
+  ['editbtn','編集ボタン（✎）',[['hover','ホバー時'],['always','常時'],['hide','非表示']]],
+  ['tooltip','説明文ポップアップ',[['std','標準'],['instant','すぐ出す'],['off','なし']]],
+  ['filterchips','絞り込みタグ',[['show','表示'],['hide','非表示']]],
+  ['tabstyle','タブの形',[['pill','丸'],['square','四角'],['underline','下線']]],
+  ['cardbg','カードの背景',[['grad','グラデーション'],['flat','単色'],['clear','薄め']]],
+  ['align','枠内の文字の寄せ',[['left','左'],['center','中央']]]
+ ];
+ var settings=Object.assign({},DEFAULTS);
+ try{var saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')Object.assign(settings,saved)}catch(e){}
+ var root=document.documentElement;
+ function apply(save){
+  root.style.setProperty('--cyan',settings.accent);
+  root.style.setProperty('--pink',settings.sub);
+  root.style.setProperty('--cols',settings.cols);
+  root.style.setProperty('--cols-m',settings.colsm);
+  root.style.setProperty('--tile-gap',{narrow:'6px',std:'12px',wide:'18px'}[settings.gap]||'12px');
+  root.style.setProperty('--tile-h',{compact:'0.82',std:'1',roomy:'1.18'}[settings.density]||'1');
+  var radii={square:['0px','0px','0px','0px'],small:['6px','8px','5px','99px'],std:['12px','16px','8px','99px'],round:['20px','24px','14px','99px']}[settings.radius]||['12px','16px','8px','99px'];
+  root.style.setProperty('--r-card',radii[0]);root.style.setProperty('--r-section',radii[1]);
+  root.style.setProperty('--r-ctl',radii[2]);root.style.setProperty('--r-tab',radii[3]);
+  ['bg','grid','glow','radius','font','cursor','anim','hero','desc','tags','meta','raritybar','equipped','editbtn','tooltip','filterchips','tabstyle','cardbg','align'].forEach(function(k){root.dataset[k]=settings[k]});
+  if(save){try{localStorage.setItem(KEY,JSON.stringify(settings))}catch(e){}}
+  syncPanel();
+ }
+ var bar=document.getElementById('topbar');if(!bar){apply(false);return}
+ var btn=document.createElement('button');btn.type='button';btn.id='appearanceBtn';btn.textContent='見た目';
+ var fsCtl=document.getElementById('fontScaleCtl');
+ if(fsCtl)bar.insertBefore(btn,fsCtl);else bar.appendChild(btn);
+ var panel=document.createElement('div');panel.id='appearancePanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','見た目のカスタマイズ');
+ var html='<button type="button" id="appearanceClose">閉じる</button><h3>見た目カスタマイズ</h3><div class="ap-note">変更はすぐ反映されて、このブラウザに保存されます。カード文字サイズは上のバーで調節できます。</div>';
+ html+='<div class="ap-group"><div>プリセット</div><div class="ap-opts">'
+   +[['std','標準'],['tactical','タクティカル'],['simple','シンプル'],['fuwari','ふんわり'],['focus','集中']].map(function(p){return '<button type="button" data-preset="'+p[0]+'">'+p[1]+'</button>'}).join('')
+   +'</div></div>';
+ var CATS={theme:'色',bg:'雰囲気',cols:'枠まわり',tags:'表示'};
+ GROUPS.forEach(function(g){
+  if(CATS[g[0]])html+='<div class="ap-cat">'+CATS[g[0]]+'</div>';
+  html+='<div class="ap-group"><div>'+g[1]+'</div><div class="ap-opts" data-group="'+g[0]+'">'
+    +g[2].map(function(o){return '<button type="button" data-value="'+o[0]+'">'+o[1]+'</button>'}).join('')
+    +'</div></div>';
+  if(g[0]==='theme'){
+   html+='<div class="ap-group"><div>色を自分で選ぶ</div><div class="ap-colors">'
+     +'<label>メイン<input type="color" id="apAccent"></label>'
+     +'<label>サブ<input type="color" id="apSub"></label></div></div>';
+  }
+ });
+ html+='<button type="button" id="appearanceReset">標準に戻す</button>';
+ panel.innerHTML=html;
+ document.body.appendChild(panel);
+ function syncPanel(){
+  panel.querySelectorAll('[data-group]').forEach(function(el){
+   var key=el.dataset.group;
+   el.querySelectorAll('button').forEach(function(b){
+    var on=false;
+    if(key==='theme'){var t=THEMES[b.dataset.value];on=t&&t[0]===settings.accent&&t[1]===settings.sub}
+    else on=settings[key]===b.dataset.value;
+    b.classList.toggle('on',on);
+   });
+  });
+  var a=panel.querySelector('#apAccent'),s=panel.querySelector('#apSub');
+  if(a)a.value=settings.accent;if(s)s.value=settings.sub;
+ }
+ btn.addEventListener('click',function(){panel.classList.toggle('open')});
+ panel.querySelector('#appearanceClose').addEventListener('click',function(){panel.classList.remove('open')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')panel.classList.remove('open')});
+ panel.addEventListener('click',function(e){
+  var preset=e.target.closest?e.target.closest('[data-preset]'):null;
+  if(preset){settings=Object.assign({},DEFAULTS,PRESETS[preset.dataset.preset]||{});apply(true);return}
+  var groupEl=e.target.closest?e.target.closest('[data-group]'):null;
+  var opt=e.target.closest?e.target.closest('[data-value]'):null;
+  if(groupEl&&opt){
+   var key=groupEl.dataset.group;
+   if(key==='theme'){var t=THEMES[opt.dataset.value];if(t){settings.accent=t[0];settings.sub=t[1]}}
+   else settings[key]=opt.dataset.value;
+   apply(true);
+  }
+ });
+ panel.addEventListener('input',function(e){
+  if(e.target.id==='apAccent'){settings.accent=e.target.value;apply(true)}
+  if(e.target.id==='apSub'){settings.sub=e.target.value;apply(true)}
+ });
+ panel.querySelector('#appearanceReset').addEventListener('click',function(){settings=Object.assign({},DEFAULTS);apply(true)});
+ apply(false);
+})();
+</script>
+<script>
+(function(){
+ if(document.fonts&&document.fonts.load){
+  document.fonts.load('16px "DotGothic16"','あいうえお漢字');
+  document.fonts.load('700 16px "Orbitron"','ABC123');
+  if(document.fonts.ready)document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'))});
+ }
+})();
 </script>
 <script>
 // PWA: Service Worker登録とインストール導線
