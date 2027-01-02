@@ -615,6 +615,23 @@ html[data-anim="off"] .hero h1 span{animation:none}
 
 /* 2枠バッジ：名前と間隔をあけ、オレンジ枠だけにしてなじませる */
 .two{margin-left:.5em;background:transparent;border:1px solid #ff9b45;color:#ffb27e;padding:0 5px;border-radius:4px;font-size:.66em;font-weight:700;vertical-align:middle;white-space:nowrap}
+
+/* バージョン表示・アプデ情報・更新通知 */
+#versionBadge{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--cyan);border:1px solid color-mix(in srgb,var(--cyan) 45%,transparent);border-radius:99px;padding:2px 9px;white-space:nowrap}
+@media(max-width:850px){#versionBadge{display:none}}
+#updateInfo{border:1px solid color-mix(in srgb,var(--cyan) 30%,transparent);border-radius:12px;padding:14px 16px;margin:0 0 16px;background:linear-gradient(140deg,#16263f66,#101a3066)}
+#updateInfo h3{margin:0 0 8px;font-size:16px;color:#fff}
+#updateInfo .ver{color:var(--cyan);font-weight:800}
+#updateInfo details{margin-top:8px}
+#updateInfo summary{cursor:pointer;font-weight:700}
+#updateInfo ul{margin:6px 0 10px;padding-left:20px;line-height:1.7}
+#updateNotice{position:fixed;z-index:700;right:14px;bottom:14px;width:min(370px,calc(100vw - 28px));background:#0d1830f7;border:1px solid color-mix(in srgb,var(--cyan) 50%,transparent);border-radius:16px;box-shadow:0 20px 52px rgba(0,0,0,.6);padding:16px;backdrop-filter:blur(10px)}
+#updateNotice h3{margin:0 0 6px;font-size:16px;color:#fff}
+#updateNotice ul{margin:6px 0 12px;padding-left:20px;line-height:1.65;font-size:13.5px}
+#updateNotice .row{justify-content:flex-end}
+#updateNoticeView{background:linear-gradient(92deg,var(--cyan),color-mix(in srgb,var(--cyan) 60%,#7ee8c7));color:#052630;font-weight:800;border-color:transparent}
+@media(max-width:700px){#updateNotice{right:10px;bottom:10px}}
+html[data-radius="square"] #versionBadge,html[data-radius="square"] #updateInfo,html[data-radius="square"] #updateNotice{border-radius:0!important}
 </style></head><body><div id="toast" role="alert" aria-live="assertive"></div><nav id="topbar"><b style="color:var(--cyan)">リサセン 総合ビルドラボ α版</b><span class="muted">調整中・ビルド管理</span><button id="installBtn" type="button" hidden style="margin-left:auto;border-radius:99px;padding:5px 14px;font-size:12.5px;font-weight:700">アプリを入れる</button></nav><nav id="tabbar" aria-label="ページ切り替え"></nav><main>
 <header class="hero"><h1>リサセン <span>総合ビルドラボ</span> α版</h1><div class="muted">調整中｜ビルド・報酬計算・BP・Prestigeをまとめて管理</div><div class="hero-chips" id="heroCounts"></div></header>
 <div class="left">
@@ -1642,6 +1659,82 @@ document.querySelectorAll('.toolbar').forEach(function(tb){
   document.fonts.load('16px "DotGothic16"','あいうえお漢字');
   document.fonts.load('700 16px "Orbitron"','ABC123');
   if(document.fonts.ready)document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'))});
+ }
+})();
+</script>
+<script>
+(function(){
+ var VERSION='0.9.0';
+ var CHANGELOG=[
+  {v:'0.9.0',date:'2027-01-03',items:[
+   '見た目カスタマイズを追加（プリセット5種、色・背景・角丸・列数など多数の切り替え）',
+   'カード文字サイズを画面幅連動＋スライダー調節（80〜140%）に',
+   'PC表示を横6枚にし、タグは消費BPの下に個別ピルで表示。タグ「リスク」を「デバフ」に変更',
+   'カードにマウスを乗せると説明文の全文がポップアップ表示',
+   'アビリティ一覧をタップ選択にし、関係する入力欄だけ表示',
+   'スマホの絞り込み折りたたみとタブの横スクロールに対応',
+   '2枠バッジをオレンジ枠だけにしてなじませた',
+   'アップデート情報とバージョン表示、更新通知を追加']},
+  {v:'0.8.1',date:'2027-01-02',items:['ログイン期限切れ時に自動で再ログインするよう修正（共有ビルドの削除エラー対策）']},
+  {v:'0.8.0',date:'2027-01-01',items:[
+   'マイページ（みんなのビルド）を追加：社員IDログイン＋共有ビルド',
+   'ビルドの全数値保存と比較ウィンドウ（素材別期待値つき）を追加',
+   'パスワード変更に対応']},
+  {v:'0.7.0',date:'2027-01-01',items:[
+   '個数上限追加を計算に反映し、出うる個数の候補表示に変更（α版・調整中）',
+   '素材種類数と基礎個数を仕様ベースで自動計算に']},
+  {v:'0.6.0',date:'2027-01-01',items:[
+   'タブ方式ナビゲーションとネオンUIに刷新',
+   'カード・パッシブ・チャームのデータを追加し、効果タグで絞り込めるように']}
+ ];
+ // バージョン表示（トップバー）
+ var bar=document.getElementById('topbar');
+ if(bar&&!document.getElementById('versionBadge')){
+  var badge=document.createElement('span');badge.id='versionBadge';badge.textContent='v'+VERSION;
+  var title=bar.querySelector('b');
+  if(title&&title.nextSibling)bar.insertBefore(badge,title.nextSibling);else bar.appendChild(badge);
+ }
+ // アプデ情報欄（ヘルプ・仕様の先頭）
+ var helpSec=null;
+ document.querySelectorAll('main section').forEach(function(sec){
+  var h=sec.querySelector('h2');
+  if(h&&h.textContent.trim()==='ヘルプ・計算仕様')helpSec=sec;
+ });
+ if(helpSec&&!document.getElementById('updateInfo')){
+  var box=document.createElement('div');box.id='updateInfo';
+  var html='<h3>アップデート情報 <span class="ver">現在のバージョン v'+VERSION+'（α版・調整中）</span></h3>';
+  CHANGELOG.forEach(function(entry,i){
+   html+='<details'+(i===0?' open':'')+'><summary>v'+entry.v+'（'+entry.date+'）</summary><ul>'
+     +entry.items.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></details>';
+  });
+  box.innerHTML=html;
+  var h2=helpSec.querySelector('h2');
+  if(h2&&h2.nextSibling)helpSec.insertBefore(box,h2.nextSibling);else helpSec.appendChild(box);
+ }
+ // アプデ後、初めて開いたときの通知
+ var KEY='risasen_seen_version',seen=null;
+ try{seen=localStorage.getItem(KEY)}catch(e){}
+ if(seen!==VERSION){
+  var latest=CHANGELOG[0];
+  var notice=document.createElement('div');notice.id='updateNotice';notice.setAttribute('role','dialog');notice.setAttribute('aria-label','アップデート通知');
+  notice.innerHTML='<h3>アップデートしました v'+VERSION+'</h3><div class="muted">'+latest.date+' の更新内容</div><ul>'
+    +latest.items.slice(0,5).map(function(t){return '<li>'+t+'</li>'}).join('')
+    +'</ul><div class="row"><button type="button" id="updateNoticeClose">閉じる</button><button type="button" id="updateNoticeView">アプデ情報を見る</button></div>';
+  document.body.appendChild(notice);
+  function dismiss(){
+   try{localStorage.setItem(KEY,VERSION)}catch(e){}
+   notice.remove();
+  }
+  notice.querySelector('#updateNoticeClose').addEventListener('click',dismiss);
+  notice.querySelector('#updateNoticeView').addEventListener('click',function(){
+   dismiss();
+   var tab=document.querySelector('#tabbar button[data-page="help"]');
+   if(tab)tab.click();
+   setTimeout(function(){
+    var info=document.getElementById('updateInfo');
+    if(info)info.scrollIntoView({behavior:'smooth',block:'start'});
+   },350);
+  });
  }
 })();
 </script>
